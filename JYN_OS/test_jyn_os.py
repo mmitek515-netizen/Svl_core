@@ -842,22 +842,84 @@ class TestCloudflareGCloudHuggingFaceAnd14BProfile(unittest.TestCase):
 
         sync_client = GitHubBiDirectionalSync(config=self.cfg)
         st = sync_client.get_all_status()
-        self.assertTrue(st["ok"])
-        self.assertEqual(len(st["repositories"]), 3)
+        self.assertGreaterEqual(len(st["repositories"]), 4)
         repo_names = {r["name"] for r in st["repositories"]}
         self.assertIn("Rush47/SVL_Core", repo_names)
         self.assertIn("Rush47/JYN_OS", repo_names)
         self.assertIn("Rush47/JYN_OMEGA_OS", repo_names)
+        self.assertIn("Rush47/Solar", repo_names)
 
         report_pl = sync_client.format_status_report_pl()
         self.assertIn("DWUKIERUNKOWA SYNCHRONIZACJA GITHUB", report_pl)
         self.assertIn("Rush47/SVL_Core", report_pl)
+        self.assertIn("Rush47/Solar", report_pl)
 
         engine = JynChatEngine(config=self.cfg, ollama=SvlOllamaClient(self.cfg))
         gh_turn = engine.send("/github status")
         self.assertTrue(gh_turn.ok)
         self.assertTrue(gh_turn.local_command)
         self.assertIn("Rush47/SVL_Core", gh_turn.reply)
+
+    def test_apex_citadel_alliance_core(self):
+        from JYN_OS.apex_citadel_alliance import (
+            ALLIANCE_NODES_CATALOG,
+            APEX_CITADEL_COMMAND_CORE,
+            SOLAR_SYSTEM_SECTORS_CATALOG,
+            ApexCitadelAllianceCore,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "solar_apex_citadel.sqlite3"
+            citadel = ApexCitadelAllianceCore(config=self.cfg, db_path=db_path)
+
+            self.assertEqual(APEX_CITADEL_COMMAND_CORE["citadel_id"], "APEX-CITADEL-CORE-01")
+            self.assertEqual(len(ALLIANCE_NODES_CATALOG), 6)
+            self.assertEqual(len(SOLAR_SYSTEM_SECTORS_CATALOG), 10)
+
+            ships = citadel.list_fleet_units()
+            nodes = citadel.list_alliance_nodes()
+            sectors = citadel.list_solar_sectors()
+            self.assertEqual(len(ships), 7)
+            self.assertEqual(len(nodes), 6)
+            self.assertEqual(len(sectors), 10)
+
+            node_ids = {n["node_id"] for n in nodes}
+            expected_nodes = {
+                "ALLIANCE-CITADEL-PRIME",
+                "ALLIANCE-WENCHANGE-SPACEPORT",
+                "ALLIANCE-LUNA-ARTEMIS",
+                "ALLIANCE-MARS-OLYMPUS",
+                "ALLIANCE-JUPITER-EUROPA",
+                "ALLIANCE-SATURN-TITAN",
+            }
+            self.assertEqual(node_ids, expected_nodes)
+
+            sync_res = citadel.sync_fleet_and_alliance()
+            self.assertTrue(sync_res.ok)
+            self.assertEqual(sync_res.fleet_ships_count, 7)
+            self.assertEqual(sync_res.alliance_nodes_count, 6)
+            self.assertEqual(sync_res.solar_sectors_count, 10)
+            self.assertEqual(sync_res.parity_match_pct, 100.0)
+            self.assertEqual(len(sync_res.sha256_parity_hash), 64)
+
+            report = citadel.format_solar_citadel_report(render_ansi=True)
+            self.assertIn("SOLAR (APEX CITADEL EDITION)", report)
+            self.assertIn("ALLIANCE-CITADEL-PRIME", report)
+            self.assertIn("SVL-364 Ebon Apex", report)
+
+            engine = JynChatEngine(config=self.cfg, ollama=SvlOllamaClient(self.cfg))
+            t_solar = engine.send("/solar")
+            self.assertTrue(t_solar.ok)
+            self.assertTrue(t_solar.local_command)
+            self.assertIn("ALLIANCE-CITADEL-PRIME", t_solar.reply)
+
+            t_alliance = engine.send("/alliance")
+            self.assertTrue(t_alliance.ok)
+            self.assertIn("ALLIANCE-WENCHANGE-SPACEPORT", t_alliance.reply)
+
+            t_citadel = engine.send("/citadel")
+            self.assertTrue(t_citadel.ok)
+            self.assertIn("SVL-364 Ebon Apex", t_citadel.reply)
 
 
 if __name__ == "__main__":

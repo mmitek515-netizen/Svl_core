@@ -711,6 +711,34 @@ class JynChatEngine:
                 local_command=True,
             )
 
+        if cmd in ("/solar", "/citadel", "/alliance", "/sojusz", "/cytadela", "/sync"):
+            from .apex_citadel_alliance import ApexCitadelAllianceCore
+
+            citadel = ApexCitadelAllianceCore(config=self.config)
+            sub = arg.lower().strip()
+            if cmd in ("/alliance", "/sojusz") and not sub:
+                sub = "alliance"
+            elif cmd in ("/citadel", "/cytadela") and not sub:
+                sub = "citadel"
+            elif cmd == "/sync" or sub in ("sync", "synchronizuj"):
+                sync_res = citadel.sync_fleet_and_alliance(action="chat_slash_sync")
+                rep = citadel.format_solar_citadel_report(section="all", render_ansi=False)
+                return ChatTurnResult(
+                    ok=sync_res.ok,
+                    reply=f"Dwukierunkowa synchronizacja Apex Citadel & Alliance zakończona (Sync #{sync_res.sync_id} · SHA-256 Parity: {sync_res.parity_match_pct:.1f}%).\n\n{rep}",
+                    model="solar-apex-citadel-v7.0",
+                    endpoint="apex_citadel_alliance_engine",
+                    local_command=True,
+                )
+            section = sub if sub in ("all", "citadel", "alliance", "sojusz", "fleet", "flota", "solar", "sectors") else "all"
+            return ChatTurnResult(
+                ok=True,
+                reply=citadel.format_solar_citadel_report(section=section, render_ansi=False),
+                model="solar-apex-citadel-v7.0",
+                endpoint="apex_citadel_alliance_engine",
+                local_command=True,
+            )
+
         return None
 
     def get_ai_channels(self) -> List[Dict[str, Any]]:
@@ -824,7 +852,7 @@ class JynChatEngine:
             oa_mode = "codex" if "codex" in low else ("chatgpt_work" if "work" in low else ("openai_api" if "api" in low else "chatgpt"))
             oa_r = hub.invoke_openai_business_service(mode=oa_mode, prompt=prompt)
             invoked.append({"service_id": oa_r.service_id, "operation": oa_r.operation, "output": oa_r.output, "data": oa_r.data})
-        if any(k in low for k in ("układu słonecznego", "ukladu slonecznego", "układ słoneczny", "uklad sloneczny", "solar system")):
+        if any(k in low for k in ("układu słonecznego", "ukladu slonecznego", "układ słoneczny", "uklad sloneczny", "solar system", "citadel", "cytadel", "sojusz", "alliance")):
             sol_r = hub.generate_solar_system_telemetry_report(prompt)
             invoked.append({"service_id": sol_r.service_id, "operation": sol_r.operation, "output": sol_r.output, "data": sol_r.data})
         if any(k in low for k in ("wirtualn", "maszyn", "vm", "gce", "compute engine")) and not any(m["service_id"] == "google_compute_engine_vm_supervisor" for m in invoked):

@@ -14,6 +14,7 @@ DEFAULT_WORKSPACE_REPOS: List[Dict[str, str]] = [
     {"name": "Rush47/SVL_Core", "path": "/home/antigravity/Rush47/SVL_Core", "branch": "main"},
     {"name": "Rush47/JYN_OS", "path": "/home/antigravity/Rush47/JYN_OS", "branch": "main"},
     {"name": "Rush47/JYN_OMEGA_OS", "path": "/home/antigravity/Rush47/JYN_OMEGA_OS", "branch": "main"},
+    {"name": "Rush47/Solar", "path": "/home/antigravity/Rush47/Solar", "branch": "main"},
 ]
 
 

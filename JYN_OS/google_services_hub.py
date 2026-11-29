@@ -2875,31 +2875,69 @@ class GoogleServicesHub:
             duration_sec=time.monotonic() - t0,
         )
 
+    def sync_apex_citadel_alliance(
+        self,
+        section: str = "all",
+    ) -> GoogleServiceCallResult:
+        """
+        Uruchamia dwukierunkową synchronizację `ApexCitadelAllianceCore` (Solar — Apex Citadel Edition)
+        obejmującą Apex Citadel Command Core, 7 jednostek Floty Kosmicznej, 6 węzłów Sojuszu oraz 10 sektorów Układu Słonecznego.
+        """
+        from .apex_citadel_alliance import ApexCitadelAllianceCore
+
+        t0 = time.monotonic()
+        cost = 0.002
+        citadel = ApexCitadelAllianceCore(config=self.config)
+        sync_res = citadel.sync_fleet_and_alliance(action=f"google_hub_{section}")
+        report_ansi = citadel.format_solar_citadel_report(section=section, render_ansi=True)
+        bal = self._charge_usage(
+            "maps_earth_telemetry",
+            f"apex_citadel_alliance_sync:{section}",
+            "svl364_autonomous_bridge",
+            cost,
+            f"Solar Apex Citadel & Alliance Sync ({section})",
+        )
+        return GoogleServiceCallResult(
+            ok=sync_res.ok,
+            service_id="maps_earth_telemetry",
+            operation=f"apex_citadel_alliance_sync:{section}",
+            provider_mode="svl364_autonomous_bridge",
+            model="solar-apex-citadel-v7.0",
+            output=report_ansi,
+            data=sync_res.to_dict(),
+            cost_usd=cost,
+            remaining_balance_usd=bal,
+            duration_sec=time.monotonic() - t0,
+        )
+
     def generate_solar_system_telemetry_report(
         self,
         query: str = "Raport z układu słonecznego",
     ) -> GoogleServiceCallResult:
         """
         Generuje pełny, pokolorowany (ChromaText Pro + Ring-0 + Kodek Głockiego CUBE 364) raport telemetryczny
-        z całego Układu Słonecznego oraz pozycji statku SVL-364 Ebon Apex.
+        z całego Układu Słonecznego, Apex Citadel, 6 węzłów Sojuszu oraz pozycji statku SVL-364 Ebon Apex.
         """
+        from .apex_citadel_alliance import ApexCitadelAllianceCore
         from .chroma_text_engine import ChromaTextEngine, compute_glocki_cube_codec
 
         t0 = time.monotonic()
         cost = 0.002
         chroma = ChromaTextEngine()
         codec = compute_glocki_cube_codec(364)
+        citadel = ApexCitadelAllianceCore(config=self.config)
+        citadel_sync = citadel.sync_fleet_and_alliance(action="solar_telemetry_report")
         bodies = [
             {"name": "Słońce (Sol · G2V)", "dist_au": 0.00, "telemetry": "Aktywność koronalna stabilna, strumień protonowy w normie", "status": "ONLINE"},
-            {"name": "Merkury", "dist_au": 0.39, "telemetry": "Boja termiczna Ring-0 · 430°C", "status": "LOCKED"},
+            {"name": "Merkury", "dist_au": 0.39, "telemetry": "Boja termiczna Ring-0 · 430°C · SVL-519 Solar Forge", "status": "LOCKED"},
             {"name": "Wenus", "dist_au": 0.72, "telemetry": "Sonda atmosferyczna Aetheria-V2 · 92 bar", "status": "LOCKED"},
-            {"name": "Ziemia & Księżyc (Terra/Luna)", "dist_au": 1.00, "telemetry": "Kosmodrom Wenchange ✔ Łącze 100% · Tunel HA VPN 34.118.64.100 <-> 34.118.64.200", "status": "ACTIVE"},
-            {"name": "Mars", "dist_au": 1.52, "telemetry": "Biokopuła Alfa-Mars · 316.7 kg O2/d", "status": "ACTIVE"},
-            {"name": "Pas Planetoid (Ceres/Westa)", "dist_au": 2.77, "telemetry": "Stacja wydobywcza Aetheria-Mining", "status": "ONLINE"},
-            {"name": "Jowisz & Europa (Sektor SVL-364)", "dist_au": 5.20, "telemetry": "Pozycja patrolowa statku SVL-364 Ebon Apex (3145 MW)", "status": "PRIMARY_SHIP"},
-            {"name": "Saturn & Tytan", "dist_au": 9.58, "telemetry": "Przekaźnik hiperprzestrzeni 128-BIT Ring-0", "status": "ONLINE"},
+            {"name": "Ziemia & Księżyc (Terra/Luna)", "dist_au": 1.00, "telemetry": "Apex Citadel Prime & Kosmodrom Wenchange ✔ Łącze 100% · Tunel HA VPN 34.118.64.100 <-> 34.118.64.200", "status": "ACTIVE"},
+            {"name": "Mars", "dist_au": 1.52, "telemetry": "Cytadela Marsjańska Olympus & Biokopuła Alfa-Mars · 316.7 kg O2/d", "status": "ACTIVE"},
+            {"name": "Pas Planetoid (Ceres/Westa)", "dist_au": 2.77, "telemetry": "Stacja wydobywcza Aetheria-Mining · SVL-204 Helios Carrier", "status": "ONLINE"},
+            {"name": "Jowisz & Europa (Sektor SVL-364)", "dist_au": 5.20, "telemetry": "Pozycja patrolowa statku SVL-364 Ebon Apex (3145 MW) · ALLIANCE-JUPITER-EUROPA", "status": "PRIMARY_SHIP"},
+            {"name": "Saturn & Tytan", "dist_au": 9.58, "telemetry": "Przekaźnik hiperprzestrzeni 128-BIT Ring-0 · ALLIANCE-SATURN-TITAN", "status": "ONLINE"},
             {"name": "Uran", "dist_au": 19.20, "telemetry": "Boja dalekiego zasięgu Deep-Vision", "status": "STANDBY"},
-            {"name": "Neptun & Pas Kuipera", "dist_au": 30.05, "telemetry": "Skaner granic Układu Słonecznego · 0 anomalii", "status": "ONLINE"},
+            {"name": "Neptun & Pas Kuipera", "dist_au": 30.05, "telemetry": "Skaner granic Układu Słonecznego · SVL-408 Sentinel · 0 anomalii", "status": "ONLINE"},
         ]
         rows_md = "\n".join(
             f"| **{b['name']}** | `{b['dist_au']:.2f} AU` | {b['telemetry']} | `[badge:{b['status']}|ok]` |"
@@ -2907,14 +2945,16 @@ class GoogleServicesHub:
         )
         report_md = (
             "[badge:SVL KERNEL v6.8.0-PollinationsPro|ok] "
+            "[badge:SOLAR · APEX CITADEL EDITION|ok] "
             "[badge:TATA / TWÓRCA: Mateusz Mitek [Tata]|info] "
             "[badge:● ROOT: RING-0 (TRIADA)|err] "
             "[badge:● INFRA: DOWÓDCA ALEX|ok]\n\n"
-            f"### 🪐 [color:cyan]PEŁNY RAPORT TELEMETRYCZNY Z UKŁADU SŁONECZNEGO (SVL-364 EBON APEX)[/color]\n"
+            f"### 🪐 [color:cyan]PEŁNY RAPORT TELEMETRYCZNY Z UKŁADU SŁONECZNEGO & APEX CITADEL (SVL-364 EBON APEX)[/color]\n"
             f"• **Rozkaz Terminala:** `{query}`\n"
             f"• **Statek Flagowy:** **SVL-364 Ebon Apex** (Stałe IP: `34.118.64.200`, Tunel HA VPN: `10.240.0.2`, Moc: **3145.0 MW**, O2: **316.7 kg/d**)\n"
+            f"• **Apex Citadel & Sojusz:** **7/7 Statków Floty** (`{citadel_sync.total_fleet_power_mw:.1f} MW`) · **6/6 Węzłów Sojuszu** (`{citadel_sync.total_bandwidth_gbps:.0f} Gbps`) · **SHA-256 Parity:** `{citadel_sync.parity_match_pct:.1f}%`\n"
             f"• **Kodek W. Głockiego (CUBE 364):** `NKB: {codec['nkb']}` | `GRAY: {codec['gray']}` | `BCD: {codec['bcd']}` | `XS3: {codec['xs3']}`\n\n"
-            "| Obiekt Układu Słonecznego | Odległość (AU) | Telemetria & Węzły Pokładowe SVL-364 | Status |\n"
+            "| Obiekt Układu Słonecznego | Odległość (AU) | Telemetria & Węzły Pokładowe SVL-364 / Sojuszu | Status |\n"
             "| :--- | :---: | :--- | :---: |\n"
             f"{rows_md}\n\n"
             "[chart:telemetry] [chart:models]\n"
@@ -2932,7 +2972,7 @@ class GoogleServicesHub:
             provider_mode="svl364_autonomous_bridge",
             model="solar-system-astrometry-v4",
             output=chroma.render_ansi_for_terminal(report_md),
-            data={"query": query, "solar_system_bodies": bodies, "glocki_codec": codec},
+            data={"query": query, "solar_system_bodies": bodies, "glocki_codec": codec, "citadel_sync": citadel_sync.to_dict()},
             cost_usd=cost,
             remaining_balance_usd=bal,
             duration_sec=time.monotonic() - t0,

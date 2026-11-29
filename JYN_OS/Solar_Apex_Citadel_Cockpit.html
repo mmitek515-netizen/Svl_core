@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLAR · Apex Citadel Edition — Solar & Fleet Command OS</title>
+  <style>
+    :root {
+      --bg-deep: #060913;
+      --bg-panel: #0d1326;
+      --bg-card: #131c36;
+      --border-cyan: #22d3ee;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-magenta: #d946ef;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top right, #111c3a 0%, var(--bg-deep) 70%);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      line-height: 1.5;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    header {
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      background: linear-gradient(135deg, rgba(13, 19, 38, 0.95), rgba(19, 28, 54, 0.9));
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.12);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+    .b-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid #10b981; }
+    .b-info { background: rgba(34, 211, 238, 0.18); color: #22d3ee; border: 1px solid #22d3ee; }
+    .b-mag { background: rgba(217, 70, 239, 0.18); color: #e879f9; border: 1px solid #d946ef; }
+    h1 { font-size: 1.45rem; color: var(--accent-cyan); margin-bottom: 6px; }
+    .sub { color: var(--text-dim); font-size: 0.88rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--bg-panel);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi .label { font-size: 0.76rem; color: var(--text-dim); text-transform: uppercase; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; color: #fff; margin-top: 4px; }
+    .kpi .hint { font-size: 0.75rem; color: var(--accent-emerald); margin-top: 2px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      background: var(--bg-card);
+      color: var(--accent-cyan);
+      border: 1px solid var(--accent-cyan);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.18s ease;
+    }
+    button:hover {
+      background: var(--accent-cyan);
+      color: #050811;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.5);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .panel h2 {
+      font-size: 1.05rem;
+      color: var(--accent-cyan);
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      padding-bottom: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    th { color: var(--accent-cyan); font-weight: 700; }
+    tr:hover { background: rgba(34, 211, 238, 0.05); }
+    .terminal {
+      background: #04070e;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.82rem;
+      color: #34d399;
+      white-space: pre-wrap;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badges">
+      <span class="badge b-ok">SOLAR · APEX CITADEL EDITION v7.0</span>
+      <span class="badge b-info">OPERATOR: MATEUSZ MITEK [TATA]</span>
+      <span class="badge b-mag">AI CORE: JYN MITEK (SYSTEM_SI_1 · RING-0)</span>
+      <span class="badge b-ok">FLAGSHIP: SVL-364 EBON APEX (34.118.64.200)</span>
+      <span class="badge b-info">CUBE 364 CODEC: NKB 000101101100 · GRAY 000111011010</span>
+    </div>
+    <h1>☀️ SOLAR (APEX CITADEL EDITION) — SOLAR & FLEET COMMAND OS</h1>
+    <p class="sub">Zunifikowany kokpit dowodzenia Apex Citadel, 7 jednostek Floty Kosmicznej, 6 węzłów Sojuszu i 10 sektorów Układu Słonecznego (0.00 AU – 30.05 AU).</p>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Jednostki Floty Kosmicznej</div>
+      <div class="val">7 / 7 ONLINE</div>
+      <div class="hint">Moc łączna: 15 345.0 MW · O2: 1 836.2 kg/d</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Węzły Sojuszu (Alliance Nodes)</div>
+      <div class="val">6 / 6 SYNCED</div>
+      <div class="hint">Przepustowość: 6 424.0 Gbps · Moc: 12 215.0 MW</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Sektory Układu Słonecznego</div>
+      <div class="val">10 SEKTORÓW</div>
+      <div class="hint">0.00 AU (Sol) – 30.05 AU (Pas Kuipera)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Integralność SHA-256 Parity</div>
+      <div class="val" id="parity-val">100.0% VERIFIED</div>
+      <div class="hint" id="parity-hash">Tunel HA VPN Kyber-1024: ESTABLISHED</div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <button onclick="runCitadelAction('sync')">🔄 Synchronizuj Apex Citadel & Sojusz (SHA-256)</button>
+    <button onclick="runCitadelAction('citadel')">🏛️ Raport Apex Citadel Core</button>
+    <button onclick="runCitadelAction('alliance')">🤝 Status 6 Węzłów Sojuszu</button>
+    <button onclick="runCitadelAction('fleet')">🚀 Status 7 Statków Floty</button>
+    <button onclick="runCitadelAction('solar')">🪐 Telemetria 10 Sektorów (0.00–30.05 AU)</button>
+    <button onclick="runCitadelAction('codec')">🧬 Kodek W. Głockiego (CUBE 364)</button>
+  </section>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>🏛️ 6 Węzłów Sojuszu (Apex Citadel & Alliance Nodes)</h2>
+      <table>
+        <thead>
+          <tr><th>ID Węzła</th><th>Nazwa & Sektor</th><th>AU</th><th>Statek</th><th>Gbps</th><th>Status</th></tr>
+        </thead>
+        <tbody id="alliance-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>🚀 7 Jednostek Floty Kosmicznej (SVL-364 Fleet Mesh)</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nazwa Statku</th><th>Sektor (AU)</th><th>Moc (MW)</th><th>O2 (kg/d)</th><th>Stałe IP</th></tr>
+        </thead>
+        <tbody id="fleet-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom: 20px;">
+    <h2>🪐 10 Sektorów Układu Słonecznego (0.00 AU – 30.05 AU)</h2>
+    <table>
+      <thead>
+        <tr><th>ID Sektora</th><th>Obiekt / Sektor</th><th>Dystans</th><th>Przypisana Jednostka</th><th>Węzeł Sojuszu</th><th>Telemetria</th></tr>
+      </thead>
+      <tbody id="solar-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>💻 Terminal Pokładowy ROOT UID=0 · Solar & SVL-364 Ebon Apex</h2>
+    <div class="terminal" id="term-log"></div>
+  </div>
+
+  <script>
+    const ALLIANCE_NODES = [
+      { id: "ALLIANCE-CITADEL-PRIME", name: "Apex Citadel High Command · Orbita Geostacjonarna", au: "1.00", ship: "SVL-640", gbps: 1280, status: "ALLIANCE_SYNCED" },
+      { id: "ALLIANCE-WENCHANGE-SPACEPORT", name: "Kosmodrom Wenchange · Mostek Transmisji 128-Bit", au: "1.00", ship: "SVL-640", gbps: 1024, status: "ALLIANCE_SYNCED" },
+      { id: "ALLIANCE-LUNA-ARTEMIS", name: "Księżycowy Węzeł Sojuszu L1", au: "1.00", ship: "SVL-640", gbps: 960, status: "ALLIANCE_SYNCED" },
+      { id: "ALLIANCE-MARS-OLYMPUS", name: "Cytadela Marsjańska & Biokopuły Sojuszu", au: "1.52", ship: "SVL-312", gbps: 840, status: "ALLIANCE_SYNCED" },
+      { id: "ALLIANCE-JUPITER-EUROPA", name: "Baza Floty SVL-364 · Sektor Jowisza", au: "5.20", ship: "SVL-364", gbps: 1540, status: "FLAGSHIP_CITADEL_SYNCED" },
+      { id: "ALLIANCE-SATURN-TITAN", name: "Przekaźnik Dalekiego Zasięgu Sojuszu", au: "9.58", ship: "SVL-101", gbps: 780, status: "ALLIANCE_SYNCED" }
+    ];
+
+    const FLEET_SHIPS = [
+      { id: "SVL-364", name: "SVL-364 Ebon Apex (Flagship)", sector: "Jowisz / Europa (5.20 AU)", mw: "3145.0", o2: "316.7", ip: "34.118.64.200" },
+      { id: "SVL-101", name: "SVL-101 Aetheria Vanguard", sector: "Saturn / Tytan (9.58 AU)", mw: "1850.0", o2: "142.0", ip: "34.118.64.201" },
+      { id: "SVL-204", name: "SVL-204 Helios Carrier", sector: "Pas Planetoid / Ceres (2.77 AU)", mw: "2400.0", o2: "198.5", ip: "34.118.64.204" },
+      { id: "SVL-312", name: "SVL-312 Xeno-Biodome Ark", sector: "Mars / Phobos (1.52 AU)", mw: "1620.0", o2: "640.0", ip: "34.118.64.212" },
+      { id: "SVL-408", name: "SVL-408 Quantum Relay Sentinel", sector: "Neptun / Pas Kuipera (30.05 AU)", mw: "1280.0", o2: "94.0", ip: "34.118.64.208" },
+      { id: "SVL-519", name: "SVL-519 Solar Forge Dreadnought", sector: "Merkury (0.39 AU)", mw: "2950.0", o2: "165.0", ip: "34.118.64.219" },
+      { id: "SVL-640", name: "SVL-640 Terra-Luna Gateway", sector: "Ziemia-Księżyc L1 (1.00 AU)", mw: "2100.0", o2: "280.0", ip: "34.118.64.240" }
+    ];
+
+    const SOLAR_SECTORS = [
+      { id: "SOL-01", name: "Słońce (Sol · G2V)", au: "0.00 AU", unit: "Kolektory Koronalne Heliosa", node: "ALLIANCE-CITADEL-PRIME", tel: "Strumień protonowy w normie" },
+      { id: "SOL-02", name: "Merkury", au: "0.39 AU", unit: "SVL-519 Solar Forge Dreadnought", node: "ALLIANCE-CITADEL-PRIME", tel: "Reaktor 2950 MW · 430°C" },
+      { id: "SOL-03", name: "Wenus", au: "0.72 AU", unit: "Sondy Atmosferyczne Aetheria-V2", node: "ALLIANCE-CITADEL-PRIME", tel: "92 bar · Przekaźnik optyczny" },
+      { id: "SOL-04", name: "Ziemia & Księżyc L1", au: "1.00 AU", unit: "SVL-640 Terra-Luna Gateway", node: "ALLIANCE-WENCHANGE / LUNA", tel: "Tunel HA VPN 34.118.64.100 <-> .200" },
+      { id: "SOL-05", name: "Mars & Phobos", au: "1.52 AU", unit: "SVL-312 Xeno-Biodome Ark", node: "ALLIANCE-MARS-OLYMPUS", tel: "Biokopuły Delta & Epsilon · 855 kg O2/d" },
+      { id: "SOL-06", name: "Pas Planetoid (Ceres)", au: "2.77 AU", unit: "SVL-204 Helios Carrier", node: "ALLIANCE-MARS-OLYMPUS", tel: "Stocznia Ceres Forge · 210 dronów" },
+      { id: "SOL-07", name: "Jowisz & Europa", au: "5.20 AU", unit: "SVL-364 Ebon Apex (Flagowy)", node: "ALLIANCE-JUPITER-EUROPA", tel: "Moc 3145.0 MW · Tarcza 364.0 GHz" },
+      { id: "SOL-08", name: "Saturn & Tytan", au: "9.58 AU", unit: "SVL-101 Aetheria Vanguard", node: "ALLIANCE-SATURN-TITAN", tel: "Klaster Kwantowy 128D RAG · 64 TPU" },
+      { id: "SOL-09", name: "Uran", au: "19.20 AU", unit: "Boje Deep-Vision U1", node: "ALLIANCE-SATURN-TITAN", tel: "Mostek kwantowy QKD dalekiego zasięgu" },
+      { id: "SOL-10", name: "Neptun & Pas Kuipera", au: "30.05 AU", unit: "SVL-408 Quantum Relay Sentinel", node: "ALLIANCE-SATURN-TITAN", tel: "Strażnik Perymetru · 0 anomalii" }
+    ];
+
+    function renderTables() {
+      document.getElementById("alliance-tbody").innerHTML = ALLIANCE_NODES.map(n =>
+        `<tr><td><code>${n.id}</code></td><td><strong>${n.name}</strong></td><td>${n.au}</td><td>${n.ship}</td><td>${n.gbps}</td><td><span class="badge b-ok">${n.status}</span></td></tr>`
+      ).join("");
+      document.getElementById("fleet-tbody").innerHTML = FLEET_SHIPS.map(s =>
+        `<tr><td><code>${s.id}</code></td><td><strong>${s.name}</strong></td><td>${s.sector}</td><td>${s.mw}</td><td>${s.o2}</td><td><code>${s.ip}</code></td></tr>`
+      ).join("");
+      document.getElementById("solar-tbody").innerHTML = SOLAR_SECTORS.map(sec =>
+        `<tr><td><code>${sec.id}</code></td><td><strong>${sec.name}</strong></td><td>${sec.au}</td><td>${sec.unit}</td><td><code>${sec.node}</code></td><td>${sec.tel}</td></tr>`
+      ).join("");
+    }
+
+    function runCitadelAction(act) {
+      const log = document.getElementById("term-log");
+      const ts = new Date().toISOString();
+      let msg = "";
+      if (act === "sync") {
+        msg = `[${ts}] $ ./solar sync\n✔ Dwukierunkowa synchronizacja Apex Citadel & Alliance zakończona pomyślnie.\n  • Jednostki Floty: 7/7 (15345.0 MW) | Węzły Sojuszu: 6/6 (6424.0 Gbps) | Sektory: 10/10\n  • Weryfikacja SHA-256 Parity Check: 100.0% ZGODNOŚCI (SQLite: data/solar_apex_citadel.sqlite3)`;
+      } else if (act === "citadel") {
+        msg = `[${ts}] $ ./solar citadel\n🏛️ APEX CITADEL COMMAND CORE (APEX-CITADEL-CORE-01)\n  • Dowódca: Mateusz Mitek | AI Core: Jyn Mitek (System_SI_1) | Flagship: SVL-364 Ebon Apex\n  • Stałe IP: 34.118.64.100 <-> 34.118.64.200 (Anycast 34.118.64.254 · Kyber-1024 HA VPN)`;
+      } else if (act === "alliance") {
+        msg = `[${ts}] $ ./solar alliance\n🤝 WĘZŁY SOJUSZU (6/6 ONLINE): ALLIANCE-CITADEL-PRIME, ALLIANCE-WENCHANGE-SPACEPORT, ALLIANCE-LUNA-ARTEMIS, ALLIANCE-MARS-OLYMPUS, ALLIANCE-JUPITER-EUROPA, ALLIANCE-SATURN-TITAN.`;
+      } else if (act === "fleet") {
+        msg = `[${ts}] $ ./solar fleet\n🚀 FLOTA KOSMICZNA (7/7 JEDNOSTEK): SVL-364 Ebon Apex, SVL-101 Aetheria Vanguard, SVL-204 Helios Carrier, SVL-312 Xeno-Biodome Ark, SVL-408 Quantum Relay Sentinel, SVL-519 Solar Forge Dreadnought, SVL-640 Terra-Luna Gateway.`;
+      } else if (act === "solar") {
+        msg = `[${ts}] $ ./solar "Raport z układu słonecznego"\n🪐 TELEMETRIA 10 SEKTORÓW (0.00 AU – 30.05 AU): Słońce, Merkury, Wenus, Ziemia/Księżyc, Mars, Ceres, Jowisz/Europa (SVL-364), Saturn/Tytan, Uran, Neptun/Pas Kuipera — WSZYSTKIE WĘZŁY AKTYWNE.`;
+      } else if (act === "codec") {
+        msg = `[${ts}] $ ./solar chroma 364\n🧬 KODEK W. GŁOCKIEGO (CUBE 364): NKB=000101101100 | GRAY=000111011010 | BCD=0011 0110 0100 | XS3=0110 1001 0111 | Parity: EVEN_OK`;
+      }
+      log.textContent = msg + "\n\n" + log.textContent;
+    }
+
+    renderTables();
+    runCitadelAction("sync");
+  </script>
+</body>
+</html>

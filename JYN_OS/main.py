@@ -149,8 +149,23 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("contract", help="Oficjalny kontrakt Google Cloud Aerospace PSO (Order: GC-PSO-AERO-FLEET-SVL364-2026-OMEGA-9901)")
     subparsers.add_parser("truth", help="Weryfikacja zgodności danych rzeczywistych ze statkiem SVL-364 (100% SHA-256 Parity) i Anti-Hallucination Guard")
 
-    gh_p = subparsers.add_parser("github", help="Dwukierunkowa synchronizacja GitHub (status, sync, pull, push) dla SVL_Core, JYN_OS, JYN_OMEGA_OS")
+    gh_p = subparsers.add_parser("github", help="Dwukierunkowa synchronizacja GitHub (status, sync, pull, push) dla SVL_Core, JYN_OS, JYN_OMEGA_OS, Solar")
     gh_p.add_argument("github_args", nargs="*", default=[], help="status, sync, pull, push")
+
+    solar_p = subparsers.add_parser("solar", help="Solar (Apex Citadel Edition — Solar & Fleet Command OS): pełny raport Cytadeli, Floty, Sojuszu i 10 sektorów")
+    solar_p.add_argument("solar_args", nargs="*", default=[], help="all, citadel, alliance, fleet, sectors, sync")
+
+    citadel_p = subparsers.add_parser("citadel", help="Apex Citadel Command Core — synchronizacja i raport węzła centralnego")
+    citadel_p.add_argument("citadel_args", nargs="*", default=[])
+
+    alliance_p = subparsers.add_parser("alliance", help="Raport 6 węzłów Sojuszu (ALLIANCE-CITADEL-PRIME, WENCHANGE, LUNA, MARS, EUROPA, TITAN)")
+    alliance_p.add_argument("alliance_args", nargs="*", default=[])
+
+    sojusz_p = subparsers.add_parser("sojusz", help="Alias do alliance — 6 węzłów Sojuszu")
+    sojusz_p.add_argument("sojusz_args", nargs="*", default=[])
+
+    sync_p = subparsers.add_parser("sync", help="Dwukierunkowa synchronizacja Apex Citadel, 7 jednostek Floty Kosmicznej i 6 węzłów Sojuszu (SHA-256 Parity)")
+    sync_p.add_argument("sync_args", nargs="*", default=[])
 
     reset_p = subparsers.add_parser("reset", help="Przywrócenie ustawień fabrycznych (Factory Reset)")
     reset_p.add_argument("--force", "-f", action="store_true", help="Wykonanie resetu bez pytania o potwierdzenie")
@@ -166,6 +181,7 @@ KNOWN_SUBCOMMANDS = {
     "google", "avatar", "openai", "chatgpt", "codex", "work", "api",
     "chroma", "vision", "image", "kernel", "support",
     "svl364", "fleet", "outposts", "contract", "truth", "github",
+    "solar", "citadel", "alliance", "sojusz", "sync",
     "reset", "factory-reset", "purge-buffer", "clean",
     "-h", "--help", "-t", "--target", "-k", "--key",
 }
@@ -327,6 +343,25 @@ def main() -> int:
     if args.command == "github":
         gh_args = " ".join(getattr(args, "github_args", []) or []).strip()
         shell.do_github(gh_args or "status")
+        return 0
+
+    if args.command == "solar":
+        sol_args = " ".join(getattr(args, "solar_args", []) or []).strip()
+        shell.do_solar(sol_args or "all")
+        return 0
+
+    if args.command == "citadel":
+        cit_args = " ".join(getattr(args, "citadel_args", []) or []).strip()
+        shell.do_citadel(cit_args or "citadel")
+        return 0
+
+    if args.command in ("alliance", "sojusz"):
+        al_args = " ".join(getattr(args, "alliance_args", []) or getattr(args, "sojusz_args", []) or []).strip()
+        shell.do_alliance(al_args or "alliance")
+        return 0
+
+    if args.command == "sync":
+        shell.do_sync("")
         return 0
 
     if args.command in ("reset", "factory-reset"):

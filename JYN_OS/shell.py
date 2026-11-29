@@ -636,6 +636,39 @@ class JynOSShell(cmd.Cmd):
         else:
             print(f"{YELLOW}Użycie: github [status|sync|pull|push]{RESET}\n")
 
+    def do_solar(self, arg: str) -> None:
+        """solar [all|citadel|alliance|fleet|sectors|sync] — Główny raport systemu Solar (Apex Citadel Edition — Solar & Fleet Command OS)."""
+        from .apex_citadel_alliance import ApexCitadelAllianceCore
+
+        citadel = ApexCitadelAllianceCore(config=self.config)
+        sub = (arg or "all").strip().lower()
+        if sub in ("sync", "synchronizuj"):
+            sync_res = citadel.sync_fleet_and_alliance(action="cli_solar_sync")
+            print(
+                f"\n{GREEN}✔ Dwukierunkowa synchronizacja Apex Citadel & Alliance zakończona "
+                f"(Sync #{sync_res.sync_id} · SHA-256 Parity: {sync_res.parity_match_pct:.1f}% · Hash: {sync_res.sha256_parity_hash[:24]}...).{RESET}"
+            )
+            print(f"\n{citadel.format_solar_citadel_report(section='all', render_ansi=True)}\n", flush=True)
+            return
+        sec = sub if sub in ("all", "citadel", "alliance", "sojusz", "fleet", "flota", "solar", "sectors") else "all"
+        print(f"\n{citadel.format_solar_citadel_report(section=sec, render_ansi=True)}\n", flush=True)
+
+    def do_citadel(self, arg: str) -> None:
+        """citadel [all|alliance|fleet|sync] — Centralny węzeł dowodzenia Apex Citadel Command Core."""
+        self.do_solar(arg.strip() or "citadel")
+
+    def do_alliance(self, arg: str) -> None:
+        """alliance — Status 6 węzłów Sojuszu (ALLIANCE-CITADEL-PRIME, WENCHANGE, LUNA, MARS, EUROPA, TITAN)."""
+        self.do_solar(arg.strip() or "alliance")
+
+    def do_sojusz(self, arg: str) -> None:
+        """sojusz — Alias do polecenia alliance."""
+        self.do_alliance(arg)
+
+    def do_sync(self, arg: str) -> None:
+        """sync — Dwukierunkowa synchronizacja Apex Citadel, 7 jednostek Floty Kosmicznej, 6 węzłów Sojuszu i 10 sektorów Układu Słonecznego."""
+        self.do_solar("sync")
+
     def execute_universal_terminal_command(self, line: str) -> bool:
         """
         Uniwersalny Interpreter Poleceń Terminala JYN_OMEGA_OS v6.5 (Ring-0 Sovereign Kernel & SVL-364 Onboard Computer):
