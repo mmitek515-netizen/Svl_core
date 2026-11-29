@@ -167,6 +167,15 @@ def build_parser() -> argparse.ArgumentParser:
     sync_p = subparsers.add_parser("sync", help="Dwukierunkowa synchronizacja Apex Citadel, 7 jednostek Floty Kosmicznej i 6 węzłów Sojuszu (SHA-256 Parity)")
     sync_p.add_argument("sync_args", nargs="*", default=[])
 
+    duplex_p = subparsers.add_parser("duplex", help="Real-Time Full-Duplex Interactive Chat & Multi-Key Engine Router (Ollama :11435 + 40 kluczy z .env)")
+    duplex_p.add_argument("duplex_args", nargs="*", default=[], help="status, proactive [temat], engines, poll, select <engine_id>, send <tekst>")
+
+    proactive_p = subparsers.add_parser("proactive", help="Autonomiczna / proaktywna wiadomość od Jyn Mitek w czacie Full-Duplex")
+    proactive_p.add_argument("proactive_args", nargs="*", default=[])
+
+    engines_p = subparsers.add_parser("engines", help="Katalog wszystkich silników czatu (Ollama :11435 + 40 kluczy z .env)")
+    engines_p.add_argument("engines_args", nargs="*", default=[])
+
     reset_p = subparsers.add_parser("reset", help="Przywrócenie ustawień fabrycznych (Factory Reset)")
     reset_p.add_argument("--force", "-f", action="store_true", help="Wykonanie resetu bez pytania o potwierdzenie")
 
@@ -182,6 +191,7 @@ KNOWN_SUBCOMMANDS = {
     "chroma", "vision", "image", "kernel", "support",
     "svl364", "fleet", "outposts", "contract", "truth", "github",
     "solar", "citadel", "alliance", "sojusz", "sync",
+    "duplex", "proactive", "engines",
     "reset", "factory-reset", "purge-buffer", "clean",
     "-h", "--help", "-t", "--target", "-k", "--key",
 }
@@ -362,6 +372,20 @@ def main() -> int:
 
     if args.command == "sync":
         shell.do_sync("")
+        return 0
+
+    if args.command == "duplex":
+        dx_args = " ".join(getattr(args, "duplex_args", []) or []).strip()
+        shell.do_duplex(dx_args or "status")
+        return 0
+
+    if args.command == "proactive":
+        pr_args = " ".join(getattr(args, "proactive_args", []) or []).strip()
+        shell.do_proactive(pr_args)
+        return 0
+
+    if args.command == "engines":
+        shell.do_engines("")
         return 0
 
     if args.command in ("reset", "factory-reset"):

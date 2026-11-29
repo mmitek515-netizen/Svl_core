@@ -921,9 +921,111 @@ class TestCloudflareGCloudHuggingFaceAnd14BProfile(unittest.TestCase):
             self.assertTrue(t_citadel.ok)
             self.assertIn("SVL-364 Ebon Apex", t_citadel.reply)
 
+    def test_realtime_duplex_interactive_chat_and_api_key_engines(self):
+        import time
+        from JYN_OS.realtime_duplex_interactive_chat import RealtimeDuplexInteractiveChat
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "jyn_realtime_duplex_chat.sqlite3"
+            duplex = RealtimeDuplexInteractiveChat(
+                config=self.cfg,
+                ollama=SvlOllamaClient(self.cfg),
+                db_path=db_path,
+            )
+
+            # 1. Domyślny silnik: SVL-364 Ship Ollama na porcie :11435
+            active_default = duplex.get_active_engine()
+            self.assertEqual(active_default.engine_id, "ollama_ship_11435")
+            self.assertTrue(active_default.is_default_ship_11435)
+            self.assertIn("11435", active_default.endpoint)
+            self.assertEqual(active_default.default_model, "svl364-apex-uncensored:latest")
+
+            # 2. Wszystkie silniki (Ollama :11435, Ollama :11434, HF 14B, Apex Citadel + 40 kluczy z .env)
+            engines = duplex.get_all_api_key_engines()
+            self.assertGreaterEqual(len(engines), 44)
+            engine_ids = {e.engine_id for e in engines}
+            for required_id in (
+                "ollama_ship_11435",
+                "ollama_local_11434",
+                "huggingface_inference",
+                "apex_citadel_alliance",
+                "gemini_ai_studio",
+                "vertex_ai_garden",
+                "openai_chatgpt_business_suite",
+                "openai_api_secondary_provider",
+                "cloud_vision_docai",
+                "exo_botany_biodome",
+                "chroma_rich_typography_suite",
+            ):
+                self.assertIn(required_id, engine_ids)
+
+            # 3. Proaktywna / autonomiczna wiadomość wysłana przez samą Jyn Mitek
+            proactive_msg = duplex.emit_proactive_jyn_message(
+                topic="Autonomiczny test Full-Duplex z węzła :11435"
+            )
+            self.assertEqual(proactive_msg.sender, "JYN_PROACTIVE")
+            self.assertEqual(proactive_msg.direction, "INCOMING_FROM_JYN")
+            self.assertEqual(proactive_msg.status, "UNREAD")
+            self.assertEqual(proactive_msg.engine_id, "ollama_ship_11435")
+            self.assertIn("[btn:", proactive_msg.content)
+            self.assertIn("[chart:telemetry]", proactive_msg.content)
+            self.assertIn("[badge:", proactive_msg.content)
+            self.assertIn("[image:", proactive_msg.content)
+            self.assertIn("[video:", proactive_msg.content)
+            self.assertGreaterEqual(len(proactive_msg.buttons), 4)
+
+            # 4. Odbiór nieprzeczytanych wiadomości (poll_incoming_messages)
+            unread = duplex.poll_incoming_messages(unread_only=True, mark_as_read=True)
+            self.assertEqual(len(unread), 1)
+            self.assertEqual(unread[0].message_id, proactive_msg.message_id)
+            self.assertEqual(unread[0].status, "READ")
+
+            # 5. Przełączanie silników na klucze z .env i wysyłanie wiadomości Full-Duplex
+            sel_gem = duplex.select_engine("gemini_ai_studio")
+            self.assertEqual(sel_gem.engine_id, "gemini_ai_studio")
+            self.assertIn("AIzaSyJYN-", sel_gem.masked_api_key)
+
+            res_gem = duplex.send_duplex_message("Test silnika Gemini z .env")
+            self.assertTrue(res_gem["ok"])
+            self.assertEqual(res_gem["active_engine"]["engine_id"], "gemini_ai_studio")
+            self.assertIn("[btn:", res_gem["reply"])
+            self.assertIn("[chart:telemetry]", res_gem["reply"])
+
+            # Powrót na domyślny silnik Ollama :11435
+            sel_ship = duplex.select_engine("11435")
+            self.assertEqual(sel_ship.engine_id, "ollama_ship_11435")
+
+            # 6. Pętla tła Full-Duplex (Jyn wysyła wiadomość w tle)
+            received_bg = []
+            duplex.start_background_duplex_loop(
+                interval_sec=0.05,
+                max_emissions=1,
+                callback=lambda m: received_bg.append(m),
+            )
+            time.sleep(0.2)
+            duplex.stop_background_duplex_loop()
+            self.assertEqual(len(received_bg), 1)
+            self.assertEqual(received_bg[0].sender, "JYN_PROACTIVE")
+
+            # 7. Integracja z JynChatEngine (/duplex, /proactive, /silniki)
+            engine = JynChatEngine(config=self.cfg, ollama=SvlOllamaClient(self.cfg))
+            t_engines = engine.send("/silniki")
+            self.assertTrue(t_engines.ok)
+            self.assertIn("ollama_ship_11435", t_engines.reply)
+            self.assertIn("JYN_KEY_GEMINI_AI_STUDIO", t_engines.reply)
+
+            t_proactive = engine.send("/proactive Meldunek z mostka SVL-364")
+            self.assertTrue(t_proactive.ok)
+            self.assertIn("PROAKTYWNA WIADOMOŚĆ OD JYN MITEK", t_proactive.reply)
+
+            t_duplex = engine.send("/duplex status")
+            self.assertTrue(t_duplex.ok)
+            self.assertIn("FULL_DUPLEX_REALTIME_INTERACTIVE_NO_STREAM", t_duplex.reply)
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 

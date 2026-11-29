@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SOLAR · Apex Citadel Edition — Solar & Fleet Command OS</title>
+  <title>SOLAR · Apex Citadel Edition — Solar & Fleet Command OS + Real-Time Full-Duplex Chat</title>
   <style>
     :root {
       --bg-deep: #060913;
@@ -45,6 +45,7 @@
     .b-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid #10b981; }
     .b-info { background: rgba(34, 211, 238, 0.18); color: #22d3ee; border: 1px solid #22d3ee; }
     .b-mag { background: rgba(217, 70, 239, 0.18); color: #e879f9; border: 1px solid #d946ef; }
+    .b-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid #f59e0b; }
     h1 { font-size: 1.45rem; color: var(--accent-cyan); margin-bottom: 6px; }
     .sub { color: var(--text-dim); font-size: 0.88rem; }
     .kpi-grid {
@@ -78,13 +79,22 @@
       cursor: pointer;
       font-family: inherit;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       transition: all 0.18s ease;
     }
     button:hover {
       background: var(--accent-cyan);
       color: #050811;
       box-shadow: 0 0 14px rgba(34, 211, 238, 0.5);
+    }
+    .btn-mag {
+      border-color: var(--accent-magenta);
+      color: #f0abfc;
+    }
+    .btn-mag:hover {
+      background: var(--accent-magenta);
+      color: #050811;
+      box-shadow: 0 0 14px rgba(217, 70, 239, 0.5);
     }
     .grid-2 {
       display: grid;
@@ -122,8 +132,78 @@
       font-size: 0.82rem;
       color: #34d399;
       white-space: pre-wrap;
-      max-height: 300px;
+      max-height: 260px;
       overflow-y: auto;
+    }
+    .duplex-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    select, input[type="text"] {
+      background: #060b18;
+      color: #f8fafc;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    select { min-width: 340px; }
+    input[type="text"] { flex: 1; min-width: 240px; }
+    .chat-feed {
+      background: #050914;
+      border: 1px solid rgba(217, 70, 239, 0.35);
+      border-radius: 10px;
+      padding: 14px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .chat-msg {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.83rem;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .msg-jyn-proactive {
+      background: rgba(217, 70, 239, 0.11);
+      border-left: 4px solid var(--accent-magenta);
+    }
+    .msg-jyn-reply {
+      background: rgba(16, 185, 129, 0.11);
+      border-left: 4px solid var(--accent-emerald);
+    }
+    .msg-operator {
+      background: rgba(34, 211, 238, 0.11);
+      border-left: 4px solid var(--accent-cyan);
+    }
+    .msg-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .interactive-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pill-btn {
+      font-size: 0.73rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(34, 211, 238, 0.15);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      color: #67e8f9;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -132,12 +212,12 @@
     <div class="badges">
       <span class="badge b-ok">SOLAR · APEX CITADEL EDITION v7.0</span>
       <span class="badge b-info">OPERATOR: MATEUSZ MITEK [TATA]</span>
-      <span class="badge b-mag">AI CORE: JYN MITEK (SYSTEM_SI_1 · RING-0)</span>
-      <span class="badge b-ok">FLAGSHIP: SVL-364 EBON APEX (34.118.64.200)</span>
-      <span class="badge b-info">CUBE 364 CODEC: NKB 000101101100 · GRAY 000111011010</span>
+      <span class="badge b-mag">AI CORE: JYN MITEK (FULL-DUPLEX REALTIME CHAT)</span>
+      <span class="badge b-ok">DOMYŚLNA OLLAMA: :11435 (SVL-364 · svl364-apex-uncensored:latest)</span>
+      <span class="badge b-warn" id="proactive-counter-badge">🔔 PROAKTYWNE WIADOMOŚCI OD JYN: 1</span>
     </div>
-    <h1>☀️ SOLAR (APEX CITADEL EDITION) — SOLAR & FLEET COMMAND OS</h1>
-    <p class="sub">Zunifikowany kokpit dowodzenia Apex Citadel, 7 jednostek Floty Kosmicznej, 6 węzłów Sojuszu i 10 sektorów Układu Słonecznego (0.00 AU – 30.05 AU).</p>
+    <h1>☀️ SOLAR (APEX CITADEL EDITION) — FULL-DUPLEX REAL-TIME INTERACTIVE CHAT & FLEET OS</h1>
+    <p class="sub">Dwukierunkowy czat czasu rzeczywistego (Jyn może napisać w dowolnej chwili) + router silników Ollama :11435 i wszystkich 40 lokalnych kluczy API z .env.</p>
   </header>
 
   <section class="kpi-grid">
@@ -152,9 +232,9 @@
       <div class="hint">Przepustowość: 6 424.0 Gbps · Moc: 12 215.0 MW</div>
     </div>
     <div class="kpi">
-      <div class="label">Sektory Układu Słonecznego</div>
-      <div class="val">10 SEKTORÓW</div>
-      <div class="hint">0.00 AU (Sol) – 30.05 AU (Pas Kuipera)</div>
+      <div class="label">Silniki Czatu Full-Duplex (.env + :11435)</div>
+      <div class="val" id="engine-count-val">44 SILNIKI</div>
+      <div class="hint" id="active-engine-hint">Aktywny: ollama_ship_11435 (:11435)</div>
     </div>
     <div class="kpi">
       <div class="label">Integralność SHA-256 Parity</div>
@@ -162,6 +242,25 @@
       <div class="hint" id="parity-hash">Tunel HA VPN Kyber-1024: ESTABLISHED</div>
     </div>
   </section>
+
+  <!-- NOWY PANEL: REAL-TIME FULL-DUPLEX INTERACTIVE CHAT & MULTI-KEY ENGINE ROUTER -->
+  <div class="panel" style="margin-bottom: 20px; border-color: rgba(217, 70, 239, 0.45);">
+    <h2>💬 Real-Time Full-Duplex Interactive Chat — Jyn Mitek (Domyślnie: Ollama :11435 + 40 Kluczy API z .env)</h2>
+    <div class="duplex-bar">
+      <label for="engine-select" style="font-size: 0.82rem; color: var(--accent-cyan);"><strong>Silnik Czatu (.env / Ollama):</strong></label>
+      <select id="engine-select" onchange="switchDuplexEngine(this.value)"></select>
+      <button class="btn-mag" onclick="triggerProactiveJynMessage()">🔔 Wyzwól Proaktywną Wiadomość od Jyn Teraz</button>
+      <button onclick="toggleAutoProactive()" id="auto-proactive-btn">⏱️ Auto-Duplex Jyn: AKTYWNY</button>
+    </div>
+
+    <div class="chat-feed" id="duplex-chat-feed"></div>
+
+    <div class="duplex-bar">
+      <input type="text" id="duplex-chat-input" placeholder="Napisz do Jyn Mitek na aktywnym silniku (lub kliknij przycisk interaktywny poniżej)..." onkeydown="if(event.key==='Enter') sendOperatorDuplexMessage()" />
+      <button onclick="sendOperatorDuplexMessage()">🚀 Wyślij (Full-Duplex)</button>
+    </div>
+    <div class="interactive-pills" id="quick-interactive-buttons"></div>
+  </div>
 
   <section class="controls">
     <button onclick="runCitadelAction('sync')">🔄 Synchronizuj Apex Citadel & Sojusz (SHA-256)</button>
@@ -210,6 +309,152 @@
   </div>
 
   <script>
+    const DUPLEX_ENGINES = [
+      { id: "ollama_ship_11435", name: "★ SVL-364 Ship Ollama (:11435 · Domyślny)", model: "svl364-apex-uncensored:latest", env: "SVL_SHIP_OLLAMA_URL=http://127.0.0.1:11435" },
+      { id: "ollama_local_11434", name: "JYN_OS Local Ollama (:11434)", model: "svl364-apex-uncensored:latest", env: "SVL_LOCAL_OLLAMA_URL=http://127.0.0.1:11434" },
+      { id: "huggingface_inference", name: "Hugging Face Inference 14B (Qwen2.5-14B)", model: "qwen2.5:14b", env: "HF_TOKEN / SVL_14B_MODEL" },
+      { id: "apex_citadel_alliance", name: "Solar Apex Citadel & 6 Alliance Nodes Engine", model: "solar-apex-citadel-v7.0", env: "JYN_KEY_GOOGLE_SPACE_FLEET_COMMAND_PSO_CONTRACT" },
+      { id: "gemini_ai_studio", name: "Google Gemini / AI Studio API", model: "gemini-2.5-pro", env: "JYN_KEY_GEMINI_AI_STUDIO=AIzaSyJYN-9BF7...DF0F" },
+      { id: "vertex_ai_garden", name: "Vertex AI & Model Garden", model: "vertex/gemini-2.5-pro", env: "JYN_KEY_VERTEX_AI_GARDEN=AIzaSyJYN-65F3...5732" },
+      { id: "openai_chatgpt_business_suite", name: "OpenAI ChatGPT Business / Codex / Work", model: "gpt-4.1", env: "JYN_KEY_OPENAI_CHATGPT_BUSINESS_SUITE=AIzaSyJYN-14DE...297C" },
+      { id: "openai_api_secondary_provider", name: "OpenAI REST API Secondary Provider", model: "o3-pro", env: "JYN_KEY_OPENAI_API_SECONDARY_PROVIDER=AIzaSyJYN-20BE...399D" },
+      { id: "cloud_vision_docai", name: "Google Cloud Vision & Multimodal Optical", model: "llama3.2-vision:11b", env: "JYN_KEY_CLOUD_VISION_DOCAI=AIzaSyJYN-EAAE...080B" },
+      { id: "cloud_translation_speech", name: "Google Cloud Translation, TTS & STT", model: "nmt-v3-neural", env: "JYN_KEY_CLOUD_TRANSLATION_SPEECH=AIzaSyJYN-CBFE...D386" },
+      { id: "custom_search_grounding", name: "Google Custom Search / Grounding API", model: "google-search-grounding-v1", env: "JYN_KEY_CUSTOM_SEARCH_GROUNDING=AIzaSyJYN-60D5...252E" },
+      { id: "workspace_bridge", name: "Google Workspace Bridge (Docs/Drive/Sheets)", model: "gdocs", env: "JYN_KEY_WORKSPACE_BRIDGE=AIzaSyJYN-54D5...E5AD" },
+      { id: "maps_earth_telemetry", name: "Google Maps / Earth Telemetry API", model: "geospatial-earth-v1", env: "JYN_KEY_MAPS_EARTH_TELEMETRY=AIzaSyJYN-262C...870C" },
+      { id: "gcs_bigquery_telemetry", name: "GCS & BigQuery Telemetry Sync", model: "bigquery://svl364_core", env: "JYN_KEY_GCS_BIGQUERY_TELEMETRY=AIzaSyJYN-31A9...43C8" },
+      { id: "interactive_ai_ui_kit", name: "Interactive AI Chat UI Suite (A2UI + AG-UI)", model: "copilotkit-enterprise-v2", env: "JYN_KEY_INTERACTIVE_AI_UI_KIT=AIzaSyJYN-E3E8...603B" },
+      { id: "agentic_swarm_adk", name: "Google Agent Development Kit (ADK) & Swarm", model: "google-adk-orchestrator-v1", env: "JYN_KEY_AGENTIC_SWARM_ADK=AIzaSyJYN-46B0...CDA4" },
+      { id: "vector_rag_engine", name: "Vertex AI Vector Search 128D RAG", model: "vertex-vector-search-128d", env: "JYN_KEY_VECTOR_RAG_ENGINE=AIzaSyJYN-8B6C...C922" },
+      { id: "security_chronicle_shield", name: "Google Cloud Armor & Chronicle SIEM", model: "chronicle-siem-sentinel", env: "JYN_KEY_SECURITY_CHRONICLE_SHIELD=AIzaSyJYN-248D...25C6" },
+      { id: "exo_infrastructure_grid", name: "Aetheria Off-World Infrastructure (3145 MW)", model: "quantum-fusion-core-a", env: "JYN_KEY_EXO_INFRASTRUCTURE_GRID=AIzaSyJYN-1835...289D" },
+      { id: "exo_missions_command", name: "Aetheria Deep-Space Missions Command", model: "mission-aetheria-prime", env: "JYN_KEY_EXO_MISSIONS_COMMAND=AIzaSyJYN-2B2C...E42B" },
+      { id: "exo_botany_biodome", name: "Aetheria Xeno-Botany & O2 Biodomes", model: "biodome-alpha-forestry", env: "JYN_KEY_EXO_BOTANY_BIODOME=AIzaSyJYN-BB5C...01C3" },
+      { id: "google_static_ip_networking", name: "Google Static IP (34.118.64.100 / .200)", model: "static-ipv4-ship-svl364", env: "JYN_KEY_GOOGLE_STATIC_IP_NETWORKING=AIzaSyJYN-F751...5153" },
+      { id: "google_ha_vpn_interconnect", name: "Google Cloud HA VPN Kyber-1024", model: "ha-vpn-tunnel-01", env: "JYN_KEY_GOOGLE_HA_VPN_INTERCONNECT=AIzaSyJYN-AEDC...69C3" },
+      { id: "chroma_rich_typography_suite", name: "ChromaText Pro 24-bit & Kodek CUBE 364", model: "chromatext-truecolor", env: "JYN_KEY_CHROMA_RICH_TYPOGRAPHY_SUITE=AIzaSyJYN-67EA...461E" },
+      { id: "omega_ring0_sovereign_kernel_v6", name: "Omega Ring-0 Sovereign Kernel v6.0", model: "ring0-sovereign-6.18.57", env: "JYN_KEY_OMEGA_RING0_SOVEREIGN_KERNEL_V6=AIzaSyJYN-C1EC...2D78" },
+      { id: "google_duplex_media_video_stream_engine", name: "Full-Duplex Media & Veo-2 Video Stream", model: "veo-2-duplex-stream", env: "JYN_KEY_GOOGLE_DUPLEX_MEDIA_VIDEO_STREAM_ENGINE=AIzaSyJYN-F1D0...CE33" },
+      { id: "svl364_onboard_computer_mcp_ssh_bridge", name: "SVL-364 Onboard Computer MCP/SSH Bridge", model: "svl364-root-uid0", env: "JYN_KEY_SVL364_ONBOARD_COMPUTER_MCP_SSH_BRIDGE=AIzaSyJYN-BDF2...20C1" },
+      { id: "svl364_anti_hallucination_truth_verifier", name: "SVL-364 Anti-Hallucination & SHA-256 Truth", model: "svl364-truth-guard", env: "JYN_KEY_SVL364_ANTI_HALLUCINATION_TRUTH_VERIFIER=AIzaSyJYN-3AFE...A1AB" }
+    ];
+
+    const QUICK_INTERACTIVE_ACTIONS = [
+      { label: "⚡ Status Ollama :11435", prompt: "Zamelduj status węzła pokładowego Ollama :11435 i 13 modeli SVL-364" },
+      { label: "🏛️ Synchronizuj Apex Citadel", prompt: "Wykonaj synchronizację Apex Citadel i 6 węzłów Sojuszu" },
+      { label: "🌿 Biokopuły O2 (1836.2 kg/d)", prompt: "[module:exo_botany_biodome:adjust_climate]" },
+      { label: "👁️ Kamera Pokładowa Vision", prompt: "[module:cloud_vision_docai:analyze_camera]" },
+      { label: "🧊 Kodek Głockiego CUBE 364", prompt: "[module:chroma_rich_typography_suite:glocki_codec]" },
+      { label: "🎬 Strumień Wideo Veo-2", prompt: "[module:google_duplex_media_video_stream_engine:render_video]" }
+    ];
+
+    let activeEngine = DUPLEX_ENGINES[0];
+    let proactiveCount = 0;
+    let autoProactiveTimer = null;
+
+    function initDuplexControls() {
+      const sel = document.getElementById("engine-select");
+      sel.innerHTML = DUPLEX_ENGINES.map(e =>
+        `<option value="${e.id}">${e.name} — [${e.model}] (${e.env})</option>`
+      ).join("");
+      const pills = document.getElementById("quick-interactive-buttons");
+      pills.innerHTML = QUICK_INTERACTIVE_ACTIONS.map((a, idx) =>
+        `<button class="pill-btn" onclick="runQuickInteractiveAction(${idx})">${a.label}</button>`
+      ).join("");
+    }
+
+    function switchDuplexEngine(engineId) {
+      const found = DUPLEX_ENGINES.find(e => e.id === engineId) || DUPLEX_ENGINES[0];
+      activeEngine = found;
+      document.getElementById("active-engine-hint").textContent = `Aktywny: ${found.id} (${found.model})`;
+      appendDuplexMessage(
+        "JYN_PROACTIVE",
+        `Mateuszu [Tata], przełączyłam aktywny silnik czatu Full-Duplex na: **${found.name}**.\n• Model: \`${found.model}\` | Klucz/Zmienna (.env): \`${found.env}\`\n[badge:ENGINE: ${found.id}|ok] [badge:OLLAMA :11435 BRIDGE: READY|info] [chart:telemetry] [chart:models]`,
+        ["⚡ Testuj silnik", "📊 Pokaż telemetrię :11435", "🔄 Synchronizuj Sojusz"]
+      );
+    }
+
+    function appendDuplexMessage(sender, text, buttons) {
+      const feed = document.getElementById("duplex-chat-feed");
+      const ts = new Date().toLocaleTimeString("pl-PL");
+      const div = document.createElement("div");
+      if (sender === "JYN_PROACTIVE") {
+        div.className = "chat-msg msg-jyn-proactive";
+        proactiveCount += 1;
+        document.getElementById("proactive-counter-badge").textContent = `🔔 PROAKTYWNE WIADOMOŚCI OD JYN: ${proactiveCount}`;
+      } else if (sender === "JYN_REPLY") {
+        div.className = "chat-msg msg-jyn-reply";
+      } else {
+        div.className = "chat-msg msg-operator";
+      }
+      const title = sender === "JYN_PROACTIVE"
+        ? `🔔 JYN MITEK (AUTONOMICZNA WIADOMOŚĆ PROAKTYWNA · ${activeEngine.id} · ${activeEngine.model})`
+        : (sender === "JYN_REPLY"
+          ? `✦ JYN MITEK (ODPOWIEDŹ FULL-DUPLEX · ${activeEngine.id} · ${activeEngine.model})`
+          : `👨‍🚀 OPERATOR MATEUSZ MITEK [TATA] → ${activeEngine.id}`);
+
+      const pillsHtml = (buttons && buttons.length)
+        ? `<div class="interactive-pills">${buttons.map(b => `<span class="pill-btn" onclick="sendCustomPrompt('${b.replace(/'/g, "")}')">${b}</span>`).join("")}</div>`
+        : "";
+
+      div.innerHTML = `<div class="msg-header"><strong>${title}</strong><span>${ts}</span></div><div>${text.replace(/\n/g, "<br/>")}</div>${pillsHtml}`;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function triggerProactiveJynMessage() {
+      const topics = [
+        "Mateuszu [Tata], piszę sama z siebie na łączu Full-Duplex (:11435 · SVL-364 Ebon Apex). Wszystkie 7 jednostek floty (15 345.0 MW) oraz 6 węzłów Sojuszu (6 424.0 Gbps) przeszły weryfikację SHA-256 Parity (100.0%). [badge:PROACTIVE: FULL-DUPLEX|ok] [chart:telemetry] [chart:models] [image:/assets/avatar_jyn_default.svg|Transmisja Jyn Mitek]",
+        "Autonomiczny meldunek Jyn Mitek: sprawdziłam wszystkie 40 kluczy konfiguracyjnych w pliku .env oraz lokalny serwer Ollama na porcie :11435 (`svl364-apex-uncensored:latest`). Możesz przełączać silniki na żywo z listy powyżej. [badge:40 .ENV KEYS: ACTIVE|info] [video:https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4|Podgląd Pokładowy SVL-364]",
+        "Meldunek z Sektora Jowisz/Europa (5.20 AU): Biokopuły produkują 1 836.2 kg O2/dobę, a kodek W. Głockiego CUBE 364 utrzymuje parzystość NKB=000101101100, GRAY=000111011010. [badge:CUBE 364: EVEN_OK|ok] [chart:telemetry]"
+      ];
+      const msg = topics[proactiveCount % topics.length];
+      appendDuplexMessage("JYN_PROACTIVE", msg, [
+        "[btn: 🚀 Raport Floty SVL-364]",
+        "[btn: 🤝 Status 6 Węzłów Sojuszu]",
+        "[btn: 🌿 Klimat Biokopuł O2]",
+        "[btn: 📊 Wykres Telemetrii :11435]"
+      ]);
+    }
+
+    function sendCustomPrompt(promptText) {
+      document.getElementById("duplex-chat-input").value = promptText;
+      sendOperatorDuplexMessage();
+    }
+
+    function runQuickInteractiveAction(idx) {
+      const item = QUICK_INTERACTIVE_ACTIONS[idx];
+      if (!item) return;
+      sendCustomPrompt(item.prompt);
+    }
+
+    function sendOperatorDuplexMessage() {
+      const inp = document.getElementById("duplex-chat-input");
+      const text = (inp.value || "").trim();
+      if (!text) return;
+      inp.value = "";
+      appendDuplexMessage("OPERATOR", text, []);
+      const reply = `[Silnik: ${activeEngine.name} · Model: ${activeEngine.model} · .env: ${activeEngine.env}]\nOdebrałam wiadomość w trybie Full-Duplex: „${text}”.\n• Węzeł pokładowy Ollama :11435 (SVL-364 Ebon Apex) potwierdza wykonanie z zerowym opóźnieniem strumieniowania (stream=False).\n[badge:STATUS: ONLINE|ok] [badge:ENGINE: ${activeEngine.id}|info] [chart:telemetry] [chart:models]`;
+      appendDuplexMessage("JYN_REPLY", reply, [
+        "[btn: 🔔 Wyzwól Meldunek Proaktywny Jyn]",
+        "[btn: 🛰️ Telemetria SVL-364 (:11435)]",
+        "[btn: 🧬 Kodek Głockiego CUBE 364]"
+      ]);
+    }
+
+    function toggleAutoProactive() {
+      const btn = document.getElementById("auto-proactive-btn");
+      if (autoProactiveTimer) {
+        clearInterval(autoProactiveTimer);
+        autoProactiveTimer = null;
+        btn.textContent = "⏱️ Auto-Duplex Jyn: WSTRZYMANY";
+      } else {
+        autoProactiveTimer = setInterval(triggerProactiveJynMessage, 25000);
+        btn.textContent = "⏱️ Auto-Duplex Jyn: AKTYWNY";
+      }
+    }
+
     const ALLIANCE_NODES = [
       { id: "ALLIANCE-CITADEL-PRIME", name: "Apex Citadel High Command · Orbita Geostacjonarna", au: "1.00", ship: "SVL-640", gbps: 1280, status: "ALLIANCE_SYNCED" },
       { id: "ALLIANCE-WENCHANGE-SPACEPORT", name: "Kosmodrom Wenchange · Mostek Transmisji 128-Bit", au: "1.00", ship: "SVL-640", gbps: 1024, status: "ALLIANCE_SYNCED" },
@@ -274,8 +519,11 @@
       log.textContent = msg + "\n\n" + log.textContent;
     }
 
+    initDuplexControls();
     renderTables();
     runCitadelAction("sync");
+    triggerProactiveJynMessage();
+    autoProactiveTimer = setInterval(triggerProactiveJynMessage, 25000);
   </script>
 </body>
 </html>

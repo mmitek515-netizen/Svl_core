@@ -669,6 +669,20 @@ class JynOSShell(cmd.Cmd):
         """sync — Dwukierunkowa synchronizacja Apex Citadel, 7 jednostek Floty Kosmicznej, 6 węzłów Sojuszu i 10 sektorów Układu Słonecznego."""
         self.do_solar("sync")
 
+    def do_duplex(self, arg: str) -> None:
+        """duplex [status|proactive|engines|poll|select <engine_id>|send <tekst>] — Dwukierunkowy czat czasu rzeczywistego (Ollama :11435 + 40 kluczy .env)."""
+        cmd = f"/duplex {arg.strip()}".strip()
+        self._run_complete_chat(cmd)
+
+    def do_proactive(self, arg: str) -> None:
+        """proactive [temat] — Wyzwala autonomiczną, proaktywną wiadomość od Jyn Mitek w czacie Full-Duplex."""
+        cmd = f"/proactive {arg.strip()}".strip()
+        self._run_complete_chat(cmd)
+
+    def do_engines(self, arg: str) -> None:
+        """engines — Wyświetla katalog wszystkich silników czatu (Ollama :11435 + 40 kluczy API z .env)."""
+        self._run_complete_chat("/silniki")
+
     def execute_universal_terminal_command(self, line: str) -> bool:
         """
         Uniwersalny Interpreter Poleceń Terminala JYN_OMEGA_OS v6.5 (Ring-0 Sovereign Kernel & SVL-364 Onboard Computer):

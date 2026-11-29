@@ -739,7 +739,113 @@ class JynChatEngine:
                 local_command=True,
             )
 
+        if cmd in ("/silniki", "/engines"):
+            duplex = self._get_duplex_chat()
+            return ChatTurnResult(
+                ok=True,
+                reply=duplex.format_engines_catalog_pl(),
+                model=duplex.get_active_engine().default_model,
+                endpoint=duplex.get_active_engine().endpoint,
+                local_command=True,
+            )
+
+        if cmd in ("/proactive", "/napisz", "/autonomiczna"):
+            duplex = self._get_duplex_chat()
+            msg = duplex.emit_proactive_jyn_message(
+                topic=arg or "Autonomiczny meldunek Jyn Mitek Full-Duplex (SVL-364 :11435)"
+            )
+            return ChatTurnResult(
+                ok=True,
+                reply=(
+                    f"🔔 [PROAKTYWNA WIADOMOŚĆ OD JYN MITEK #{msg.message_id} · Silnik: {msg.engine_id} · Model: {msg.model}]\n"
+                    f"{msg.content}"
+                ),
+                model=msg.model,
+                endpoint=msg.endpoint,
+                local_command=True,
+            )
+
+        if cmd == "/duplex":
+            duplex = self._get_duplex_chat()
+            parts_d = arg.split(maxsplit=1) if arg else []
+            sub_d = parts_d[0].lower() if parts_d else "status"
+            rest_d = parts_d[1].strip() if len(parts_d) > 1 else ""
+
+            if sub_d in ("engines", "silniki", "keys", "klucze"):
+                return ChatTurnResult(
+                    ok=True,
+                    reply=duplex.format_engines_catalog_pl(),
+                    model=duplex.get_active_engine().default_model,
+                    endpoint=duplex.get_active_engine().endpoint,
+                    local_command=True,
+                )
+            if sub_d in ("proactive", "napisz", "emit"):
+                msg = duplex.emit_proactive_jyn_message(
+                    topic=rest_d or "Autonomiczny meldunek Jyn Mitek Full-Duplex (SVL-364 :11435)"
+                )
+                return ChatTurnResult(
+                    ok=True,
+                    reply=(
+                        f"🔔 [PROAKTYWNA WIADOMOŚĆ OD JYN MITEK #{msg.message_id} · Silnik: {msg.engine_id} · Model: {msg.model}]\n"
+                        f"{msg.content}"
+                    ),
+                    model=msg.model,
+                    endpoint=msg.endpoint,
+                    local_command=True,
+                )
+            if sub_d in ("poll", "inbox", "odbierz"):
+                msgs = duplex.poll_incoming_messages(unread_only=False, mark_as_read=True, limit=10)
+                lines = [f"=== KOLEJKA WIADOMOŚCI FULL-DUPLEX (ostatnie {len(msgs)}) ==="]
+                for m in msgs:
+                    lines.append(f"[#{m.message_id} · {m.sender} · {m.status} · {m.engine_id} · {m.model}]: {m.content}")
+                return ChatTurnResult(
+                    ok=True,
+                    reply="\n\n".join(lines),
+                    model=duplex.get_active_engine().default_model,
+                    endpoint=duplex.get_active_engine().endpoint,
+                    local_command=True,
+                )
+            if sub_d in ("select", "engine", "use", "wybierz"):
+                eng = duplex.select_engine(rest_d or "ollama_ship_11435")
+                return ChatTurnResult(
+                    ok=True,
+                    reply=(
+                        f"✔ Przełączono aktywny silnik czatu Full-Duplex na: {eng.engine_id} ({eng.name})\n"
+                        f"• Endpoint: {eng.endpoint} | Model: {eng.default_model} | Klucz (.env): {eng.env_var_name}={eng.masked_api_key}"
+                    ),
+                    model=eng.default_model,
+                    endpoint=eng.endpoint,
+                    local_command=True,
+                )
+            if sub_d in ("send", "wyslij", "wyślij", "chat"):
+                d_res = duplex.send_duplex_message(rest_d or "Zamelduj status Full-Duplex SVL-364")
+                return ChatTurnResult(
+                    ok=True,
+                    reply=d_res["reply"],
+                    model=d_res["model"],
+                    endpoint=d_res["endpoint"],
+                    local_command=True,
+                )
+            return ChatTurnResult(
+                ok=True,
+                reply=duplex.format_duplex_status_pl(),
+                model=duplex.get_active_engine().default_model,
+                endpoint=duplex.get_active_engine().endpoint,
+                local_command=True,
+            )
+
         return None
+
+    def _get_duplex_chat(self) -> Any:
+        if getattr(self, "_duplex_chat_instance", None) is None:
+            from .realtime_duplex_interactive_chat import RealtimeDuplexInteractiveChat
+
+            self._duplex_chat_instance = RealtimeDuplexInteractiveChat(
+                config=self.config,
+                ollama=self.ollama,
+                google_hub=self._get_google_hub(),
+            )
+        return self._duplex_chat_instance
 
     def get_ai_channels(self) -> List[Dict[str, Any]]:
         """Zwraca 40 aktywnych kanałów modułowych widocznych dla Jyn Mitek na czacie."""
