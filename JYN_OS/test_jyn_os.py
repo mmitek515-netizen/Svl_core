@@ -1167,6 +1167,55 @@ class TestCloudflareGCloudHuggingFaceAnd14BProfile(unittest.TestCase):
             self.assertTrue(d_turn.local_command)
             self.assertIn("CONTINUOUS SELF-HEALING", d_turn.reply)
 
+    def test_ai_actively_uses_all_available_system_integrations(self):
+        from JYN_OS.google_services_hub import GoogleServicesHub
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "test_omni_integrations.sqlite3"
+            hub = GoogleServicesHub(config=self.cfg, ollama=SvlOllamaClient(self.cfg), db_path=db_path)
+            engine = JynChatEngine(config=self.cfg, ollama=SvlOllamaClient(self.cfg), google_hub=hub)
+
+            # 1. Zwykła tura rozmowy (engine.send) zawsze aktywuje wszystkie 5 głównych warstw integracji systemu
+            mock_ollama_reply = {
+                "model": "svl364-apex-uncensored:latest",
+                "message": {
+                    "content": "Melduję pełną gotowość wszystkich 5 warstw integracji pokładowych SVL-364 i Omega_OS v8.0."
+                },
+                "done": True,
+                "eval_count": 18,
+                "eval_duration": 300_000_000,
+            }
+            with patch(
+                "JYN_OS.ollama_client.urllib.request.urlopen",
+                return_value=io.BytesIO(json.dumps(mock_ollama_reply, ensure_ascii=False).encode("utf-8")),
+            ):
+                turn = engine.send("Cześć Jyn, zamelduj ogólny stan systemów")
+
+            self.assertTrue(turn.ok)
+            self.assertEqual(len(turn.ai_channels), 40)
+            self.assertGreaterEqual(len(turn.invoked_modules), 5)
+            invoked_service_ids = {m["service_id"] for m in turn.invoked_modules}
+            expected_5_layers = {
+                "ollama_dual_node_cluster_11435_11434",
+                "omega_multi_provider_ai_vault_16",
+                "google_services_hub_40_modules_orchestrator",
+                "apex_citadel_alliance_and_space_fleet_pso",
+                "omega_ring0_kernel_chroma_github_mcp_bridge",
+            }
+            self.assertTrue(expected_5_layers.issubset(invoked_service_ids))
+
+            # 2. Dedykowana orkiestracja wszystkich integracji (/integracje, /omni, invoke_all_available_integrations)
+            omni_turn = engine.send("/integracje")
+            self.assertTrue(omni_turn.ok)
+            self.assertTrue(omni_turn.local_command)
+            self.assertEqual(omni_turn.endpoint, "universal_omni_integration_orchestrator")
+            self.assertEqual(len(omni_turn.ai_channels), 40)
+            self.assertGreaterEqual(len(omni_turn.invoked_modules), 5)
+            self.assertIn("UNIVERSAL OMNI-INTEGRATION ORCHESTRATOR", omni_turn.reply)
+            self.assertIn("[██████████] 100%", omni_turn.reply)
+            self.assertIn("16/16 AKTYWNYCH", omni_turn.reply)
+            self.assertIn("40/40 AKTYWNE", omni_turn.reply)
+
 
 if __name__ == "__main__":
     unittest.main()

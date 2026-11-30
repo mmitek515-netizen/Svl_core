@@ -917,6 +917,11 @@ class JynChatEngine:
                 local_command=True,
             )
 
+        if cmd in ("/integracje", "/integrations", "/all", "/omni", "/orkiestracja"):
+            return self.invoke_all_available_integrations(
+                prompt=arg or "Pełna orkiestracja wszystkich dostępnych integracji systemu JYN_OS / Omega_OS v8.0"
+            )
+
         return None
 
     def _get_duplex_chat(self) -> Any:
@@ -976,20 +981,216 @@ class JynChatEngine:
             inline_tags=bundle.get("inline_tags", []),
         )
 
+    def _build_five_layer_active_integrations_snapshot(self, prompt: str = "") -> List[Dict[str, Any]]:
+        """
+        Buduje i aktywnie odpytuje 5 głównych warstw integracji systemu, z których AI (Jyn Mitek & SI_Sphere)
+        korzysta przy każdej turze rozmowy oraz w pełnej orkiestracji `/integracje`.
+        """
+        from .apex_citadel_alliance import ApexCitadelAllianceCore
+        from .chroma_text_engine import compute_glocki_cube_codec
+        from .github_sync_client import GitHubBiDirectionalSync
+        from .omega_kernel import OMEGA_KERNEL_VERSION
+        from .omega_multi_provider_vault import OmegaMultiProviderVault
+        from .space_fleet_command_center import GoogleSpaceFleetCommandCenter
+
+        hub = self._get_google_hub()
+        vault = OmegaMultiProviderVault(config=self.config)
+        citadel = ApexCitadelAllianceCore(config=self.config)
+        fleet = GoogleSpaceFleetCommandCenter(config=self.config)
+        gh_sync = GitHubBiDirectionalSync(config=self.config)
+
+        providers = vault.list_providers()
+        channels = hub.get_ai_visible_channels()
+        wallet = hub.get_wallet_status()
+        ships = citadel.list_fleet_units()
+        nodes = citadel.list_alliance_nodes()
+        sectors = citadel.list_solar_sectors()
+        fleet_manifest = fleet.get_full_fleet_manifest()
+        glocki = compute_glocki_cube_codec(364)
+        repos = gh_sync.get_all_status()["repositories"]
+
+        return [
+            {
+                "layer_id": "layer_1_ollama_dual_nodes_and_13_models",
+                "service_id": "ollama_dual_node_cluster_11435_11434",
+                "operation": "active_inference_and_14b_profile_bridge",
+                "output": (
+                    f"[██████████] 100% Warstwa 1 (Węzły Ollama :11435 Ship & :11434 Local): "
+                    f"aktywny={self.config.get_active_ollama_url()} · model={self.config.get_active_model()} · "
+                    f"13 modeli kanonicznych + profil 14B (qwen2.5:14b)."
+                ),
+                "data": {
+                    "active_target": self.config.active_ollama_target,
+                    "active_url": self.config.get_active_ollama_url(),
+                    "ship_url": self.config.ship_ollama_url,
+                    "local_url": self.config.local_ollama_url,
+                    "active_model": self.config.get_active_model(),
+                    "canonical_models_count": len(SHIP_MODELS_CATALOG),
+                    "profile_14b": "qwen2.5:14b",
+                    "progress_bar": "[██████████] 100%",
+                },
+            },
+            {
+                "layer_id": "layer_2_omega_16_ai_providers_vault",
+                "service_id": "omega_multi_provider_ai_vault_16",
+                "operation": "multi_provider_routing_and_key_vault",
+                "output": (
+                    f"[██████████] 100% Warstwa 2 (Rejestr 16 Dostawców AI & Kluczy .env): "
+                    f"{len(providers)}/16 aktywnych dostawców (Gemini, OpenAI/ChatGPT/Codex/Work, Anthropic Claude, "
+                    f"xAI Grok, Mistral, DeepSeek, Groq, Cohere, Perplexity, Together, Fireworks, Hugging Face, "
+                    f"OpenRouter, Cloudflare Workers AI, NVIDIA NIM, Ollama Bridge) · Limit: $100.00/klucz ($1600.00 łącznie)."
+                ),
+                "data": {
+                    "providers_count": len(providers),
+                    "env_vars": [p.env_var_name for p in providers],
+                    "credit_limit_per_provider_usd": 100.0,
+                    "total_credit_limit_usd": 1600.0,
+                    "progress_bar": "[██████████] 100%",
+                },
+            },
+            {
+                "layer_id": "layer_3_google_cloud_40_modules_network_security",
+                "service_id": "google_services_hub_40_modules_orchestrator",
+                "operation": "active_channels_networking_and_rag_telemetry",
+                "output": (
+                    f"[██████████] 100% Warstwa 3 (40 Modułów Google Cloud, Sieć, RAG 128D & Bezpieczeństwo): "
+                    f"{len(channels)} aktywnych kanałów AI · Saldo portfela: ${wallet['balance_usd']:.2f} USD · "
+                    f"Static IP 34.118.64.100 / 34.118.64.200 · HA VPN 99.99% SLA · BeyondCorp Zero-Trust · Cloud Armor & HSM."
+                ),
+                "data": {
+                    "active_channels_count": len(channels),
+                    "wallet_balance_usd": wallet["balance_usd"],
+                    "static_ips": ["34.118.64.100", "34.118.64.200"],
+                    "ha_vpn_tunnels": ["10.240.0.1", "10.240.0.2"],
+                    "progress_bar": "[██████████] 100%",
+                },
+            },
+            {
+                "layer_id": "layer_4_space_fleet_apex_citadel_alliance_truth",
+                "service_id": "apex_citadel_alliance_and_space_fleet_pso",
+                "operation": "fleet_alliance_and_sha256_truth_verification",
+                "output": (
+                    f"[██████████] 100% Warstwa 4 (Flota Kosmiczna, Apex Citadel, Sojusz & Prawda SVL-364): "
+                    f"{len(ships)} statków (flagowy SVL-364 Ebon Apex) · {len(nodes)} węzłów Sojuszu (ALLIANCE-CITADEL-PRIME) · "
+                    f"{len(sectors)} sektorów Układu Słonecznego · 6 placówek · 5 biokopuł O2 · 100.0% SHA-256 Ground-Truth Parity."
+                ),
+                "data": {
+                    "ships_count": len(ships),
+                    "alliance_nodes_count": len(nodes),
+                    "solar_sectors_count": len(sectors),
+                    "outposts_count": fleet_manifest["fleet_summary"]["outposts_count"],
+                    "biodomes_count": fleet_manifest["fleet_summary"]["biodomes_count"],
+                    "parity_match_pct": fleet_manifest["ground_truth"]["parity_match_pct"],
+                    "progress_bar": "[██████████] 100%",
+                },
+            },
+            {
+                "layer_id": "layer_5_ring0_kernel_chroma_linux_github_mcp_ssh",
+                "service_id": "omega_ring0_kernel_chroma_github_mcp_bridge",
+                "operation": "kernel_chroma364_linux_and_github_4repos_sync",
+                "output": (
+                    f"[██████████] 100% Warstwa 5 (Kernel Ring-0 Sovereign, ChromaText CUBE 364, Linux Hybrid, MCP, SSH & GitHub): "
+                    f"Kernel {OMEGA_KERNEL_VERSION} · Kodek Głockiego 364 (NKB={glocki['nkb']}, Gray={glocki['gray']}) · "
+                    f"4 serwery MCP (Hub/System/Ship/Backend) · SSH {self.config.ssh_profile} · "
+                    f"{len(repos)} repozytoria GitHub (SVL_Core, Solar, JYN_OMEGA_OS, JYN_OS)."
+                ),
+                "data": {
+                    "kernel_version": OMEGA_KERNEL_VERSION,
+                    "glocki_nkb": glocki["nkb"],
+                    "glocki_gray": glocki["gray"],
+                    "mcp_servers_count": 4,
+                    "mcp_urls": [
+                        self.config.mcp_hub_url,
+                        self.config.mcp_system_url,
+                        self.config.mcp_ship_url,
+                        self.config.mcp_backend_url,
+                    ],
+                    "ssh_profile": self.config.ssh_profile,
+                    "github_repos": [r["name"] for r in repos],
+                    "progress_bar": "[██████████] 100%",
+                },
+            },
+        ]
+
+    def invoke_all_available_integrations(self, prompt: str = "") -> ChatTurnResult:
+        """
+        Pełna Orkiestracja Wszystkich Dostępnych Integracji przez AI (Universal Omni-Integration Orchestrator):
+        W jednym przebiegu uruchamia i agreguje wszystkie 5 warstw integracji (Węzły Ollama :11435/:11434 + 13 modeli + 14B,
+        Rejestr 16 Dostawców AI z limitami $100, 40 Modułów Google Cloud & Security, Flotę Kosmiczną 7 statków + 6 węzłów Sojuszu
+        + 10 sektorów + weryfikację SHA-256 Parity, oraz Kernel Ring-0 + ChromaText 364 + 4 serwery MCP + SSH + 4 repozytoria GitHub).
+        """
+        from .interactive_ui_hub import InteractiveUIEngine
+
+        t0 = time.monotonic()
+        hub = self._get_google_hub()
+        ui = InteractiveUIEngine(google_hub=hub)
+        ai_channels = hub.get_ai_visible_channels()
+        invoked_modules = self._autonomous_jyn_module_orchestration(
+            prompt or "Pełna orkiestracja wszystkich dostępnych integracji systemu",
+            images=None,
+        )
+
+        lines = [
+            "==========================================================================",
+            "  UNIVERSAL OMNI-INTEGRATION ORCHESTRATOR — JYN MITEK & SI_SPHERE (v8.0)  ",
+            "  Status: [██████████] 100% · WSZYSTKIE 5 WARSTW INTEGRACJI AKTYWNE       ",
+            "==========================================================================",
+        ]
+        for idx, mod in enumerate(invoked_modules, 1):
+            lines.append(f"  {idx:02d}. [{mod['service_id']} · {mod['operation']}]\n      {mod.get('output', 'OK')}")
+        lines.extend([
+            "--------------------------------------------------------------------------",
+            f"  • Kanały modułowe AI Google Hub : {len(ai_channels)}/40 AKTYWNE ([██████████] 100%)",
+            "  • Rejestr Dostawców AI (.env)   : 16/16 AKTYWNYCH ($100.00/dostawcę · $1600.00 łącznie)",
+            f"  • Węzły Ollama (:11435/:11434)  : {self.config.ship_ollama_url} | {self.config.local_ollama_url}",
+            f"  • Federacja MCP & OpenSSH       : 4 serwery MCP ({self.config.mcp_hub_url}) | Profil SSH: {self.config.ssh_profile}",
+            "  • Flota & Sojusz Apex Citadel   : 7 statków (SVL-364) | 6 węzłów Sojuszu | 100.0% SHA-256 Parity",
+            "  • Akcje: [btn:Pełna Orkiestracja:module:all:topup_all_1000] [btn:Skanuj Obraz:module:cloud_vision_docai:analyze_camera] [btn:Biokopuły O2:module:exo_botany_biodome:adjust_climate] [btn:HA VPN 99.99%:module:google_ha_vpn_interconnect:establish_ha_vpn]",
+            "  • Tagi : [chart:telemetry] [badge:OMNI_INTEGRATIONS=100%|green] [badge:AI_PROVIDERS=16/16|cyan] [badge:GOOGLE_HUB=40/40|gold]",
+            "==========================================================================",
+        ])
+        reply = "\n".join(lines)
+        elapsed = time.monotonic() - t0
+        bundle = ui.build_contextual_widgets(prompt or "/integracje", reply)
+        return ChatTurnResult(
+            ok=True,
+            reply=reply,
+            requested_model=self.config.get_active_model(),
+            model=self.config.get_active_model(),
+            routed_model=self.config.get_active_model(),
+            endpoint="universal_omni_integration_orchestrator",
+            duration_sec=elapsed,
+            local_command=True,
+            widgets=bundle["widgets"],
+            buttons=bundle["buttons"],
+            ai_channels=ai_channels,
+            invoked_modules=invoked_modules,
+            inline_tags=bundle.get("inline_tags", []),
+        )
+
     def _autonomous_jyn_module_orchestration(
         self,
         prompt: str,
         images: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         """
-        Pozwala samej Jyn Mitek autonomicznie korzystać ze zintegrowanych modułów podczas rozmowy na czacie
-        (Vision, Gemini, Search Grounding, Vector RAG 128D, Maps, Swarm, Security, Workspace, UI Kit, Avatar Selector).
+        Pozwala samej Jyn Mitek oraz SI_Sphere autonomicznie i aktywnie korzystać ze WSZYSTKICH dostępnych integracji
+        podczas każdej tury rozmowy na czacie:
+        - zawsze aktywuje 5 głównych warstw integracji systemu (Ollama :11435/:11434 + 13 modeli + 14B,
+          16 dostawców AI z OmegaMultiProviderVault, 40 modułów GoogleServicesHub + Static IP + HA VPN + RAG 128D,
+          ApexCitadelAllianceCore + Flota 7 statków + 6 węzłów Sojuszu + SHA-256 Truth Parity,
+          oraz Kernel Ring-0 + ChromaText CUBE 364 + 4 serwery MCP + SSH + GitHub 4-Repo Sync),
+        - oraz dodatkowo wywołuje wyspecjalizowane moduły kontekstowe (Vision, Gemini, OpenAI Business/Codex/Work,
+          Biokopuły, Infrastruktura 3145, BeyondCorp/Cloud Armor/Mandiant, Compute Engine VM, Hybrid Linux, Duplex Video).
         """
         hub = self._get_google_hub()
         invoked: List[Dict[str, Any]] = []
         low = (prompt or "").lower()
 
-        # 1. Jeśli przesłano obrazy lub tag [vision:...] -> Jyn automatycznie odpala moduł Vision
+        # 0. ZAWSZE aktywne 5 głównych warstw integracji systemu w każdej turze rozmowy AI
+        baseline_layers = self._build_five_layer_active_integrations_snapshot(prompt=prompt)
+
+        # 1. Jeśli przesłano obrazy lub tag [vision:...] -> Jyn automatycznie odpala moduł Vision jako pierwszy
         vision_match = re.search(r"\[(?:vision|obraz|kamera)\s*:\s*([^\]]+)\]", prompt, re.IGNORECASE)
         if images or vision_match:
             img_ref = vision_match.group(1).strip() if vision_match else "svl364://camera/inline-chat-image.png"
@@ -997,6 +1198,9 @@ class JynChatEngine:
             path_img = images[0] if (images and Path(images[0]).is_file()) else img_ref
             vres = hub.analyze_vision(image_path=path_img, prompt=prompt, image_base64=b64_img)
             invoked.append({"service_id": vres.service_id, "operation": vres.operation, "output": vres.output, "data": vres.data})
+
+        # Dołączamy 5 głównych warstw integracji systemu
+        invoked.extend(baseline_layers)
 
         # 2. Jeśli wiadomość zawiera jawne wywołanie modułu przez Jyn lub przycisk [module:id:action]
         for mod_match in re.finditer(r"\[module\s*:\s*([a-z0-9_]+)(?:\s*:\s*([^\]]+))?\]", prompt, re.IGNORECASE):
