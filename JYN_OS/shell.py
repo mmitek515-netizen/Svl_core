@@ -724,6 +724,27 @@ class JynOSShell(cmd.Cmd):
         """klucze — Alias do dostawcy / test-keys w Omega_OS v8.0."""
         self.do_omega(arg or "providers")
 
+    def do_daemon(self, arg: str) -> None:
+        """daemon [status|once|start] — Zarządzanie demonem ciągłej samonaprawy Omega_OS v8.0 (omega_continuous_daemon.py)."""
+        from .omega_continuous_daemon import OmegaContinuousDaemon
+
+        daemon = OmegaContinuousDaemon(config=self.config)
+        sub = (arg or "status").strip().lower()
+        if sub in ("once", "run", "cycle", "test"):
+            st = daemon.run_cycle(auto_heal_ollama=True)
+            print(f"\n{GREEN}{daemon.format_status_report_pl(st)}{RESET}\n", flush=True)
+            return
+        if sub in ("start", "spawn", "background"):
+            st = daemon.ensure_background_daemon_running(interval_sec=30)
+            print(
+                f"\n{GREEN}✔ Demon ciągłej samonaprawy Omega_OS v8.0 działa w tle (PID: {st.get('background_pid', st.get('pid'))}).{RESET}\n"
+                f"{CYAN}{daemon.format_status_report_pl(st)}{RESET}\n",
+                flush=True,
+            )
+            return
+        st = daemon.get_mission_status(run_if_missing=True)
+        print(f"\n{CYAN}{daemon.format_status_report_pl(st)}{RESET}\n", flush=True)
+
     def execute_universal_terminal_command(self, line: str) -> bool:
         """
         Uniwersalny Interpreter Poleceń Terminala JYN_OMEGA_OS v6.5 (Ring-0 Sovereign Kernel & SVL-364 Onboard Computer):

@@ -1106,9 +1106,71 @@ class TestCloudflareGCloudHuggingFaceAnd14BProfile(unittest.TestCase):
                 self.assertTrue(turn.local_command)
                 self.assertIn(expected_snippet, turn.reply)
 
+    def test_omega_continuous_self_healing_daemon(self):
+        from JYN_OS.omega_continuous_daemon import OmegaContinuousDaemon
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            status_file = tmp_path / "omega_continuous_mission_status.json"
+            log_file = tmp_path / "omega_continuous_daemon.log"
+
+            daemon = OmegaContinuousDaemon(
+                config=self.cfg,
+                data_dir=tmp_path,
+                status_path=status_file,
+                log_path=log_file,
+            )
+
+            with patch.object(
+                OmegaContinuousDaemon,
+                "_probe_ollama_port",
+                side_effect=lambda port, timeout=1.8: {
+                    "port": port,
+                    "url": f"http://127.0.0.1:{port}",
+                    "online": True,
+                    "version": "0.6.4-svl364-apex",
+                    "latency_ms": 0.45,
+                },
+            ):
+                cycle_res = daemon.run_cycle(auto_heal_ollama=False)
+
+            self.assertTrue(cycle_res["ok"])
+            self.assertGreaterEqual(cycle_res["cycle_count"], 1)
+            self.assertEqual(cycle_res["progress_bar"], "[██████████] 100%")
+            self.assertTrue(cycle_res["ollama_nodes"]["ok"])
+            self.assertTrue(cycle_res["sqlite_integrity"]["ok"])
+            self.assertEqual(cycle_res["sqlite_integrity"]["databases_verified"], 4)
+            self.assertEqual(cycle_res["sqlite_integrity"]["google_hub_modules_count"], 40)
+            self.assertEqual(cycle_res["providers_diagnostics"]["providers_count"], 16)
+            self.assertEqual(cycle_res["providers_diagnostics"]["passed_count"], 16)
+            self.assertTrue(status_file.is_file())
+            self.assertTrue(log_file.is_file())
+
+            report_pl = daemon.format_status_report_pl(cycle_res)
+            self.assertIn("CONTINUOUS SELF-HEALING, TESTING & OPTIMIZATION DAEMON", report_pl)
+            self.assertIn("[██████████] 100%", report_pl)
+
+            engine = JynChatEngine(config=self.cfg, ollama=SvlOllamaClient(self.cfg))
+            with patch.object(
+                OmegaContinuousDaemon,
+                "_probe_ollama_port",
+                side_effect=lambda port, timeout=1.8: {
+                    "port": port,
+                    "url": f"http://127.0.0.1:{port}",
+                    "online": True,
+                    "version": "0.6.4-svl364-apex",
+                    "latency_ms": 0.45,
+                },
+            ):
+                d_turn = engine.send("/daemon status")
+            self.assertTrue(d_turn.ok)
+            self.assertTrue(d_turn.local_command)
+            self.assertIn("CONTINUOUS SELF-HEALING", d_turn.reply)
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 

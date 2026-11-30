@@ -319,6 +319,25 @@ class JynChatEngine:
                 local_command=True,
             )
 
+        if cmd in ("/daemon", "/self-heal", "/continuous", "/misja-ciagla"):
+            from .omega_continuous_daemon import OmegaContinuousDaemon
+
+            daemon = OmegaContinuousDaemon(config=self.config)
+            sub = arg.lower().strip()
+            if sub in ("once", "run", "cycle", "test"):
+                st = daemon.run_cycle(auto_heal_ollama=True)
+            elif sub in ("start", "spawn", "background"):
+                st = daemon.ensure_background_daemon_running(interval_sec=30)
+            else:
+                st = daemon.get_mission_status(run_if_missing=True)
+            return ChatTurnResult(
+                ok=bool(st.get("ok", True)),
+                reply=daemon.format_status_report_pl(st),
+                model="omega-continuous-self-healing-daemon",
+                endpoint="omega_continuous_daemon",
+                local_command=True,
+            )
+
         if cmd in ("/kernel", "/support", "/sre", "/pso"):
             from .omega_kernel import OmegaSovereignKernel
 

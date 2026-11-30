@@ -1,0 +1,118 @@
+{
+  "ok": true,
+  "daemon_name": "omega_continuous_daemon.py",
+  "title": "Omega_OS v8.0 Continuous Self-Healing, Testing & Optimization Daemon",
+  "status": "ACTIVE_RUNNING_CONTINUOUS",
+  "progress_bar": "[██████████] 100%",
+  "cycle_count": 2,
+  "pid": 123118,
+  "linux_user": "antigravity",
+  "host_kernel": "6.18.57",
+  "last_run_iso": "2026-11-30T01:18:19.637Z",
+  "cycle_duration_ms": 174.15,
+  "ollama_nodes": {
+    "ok": true,
+    "healed": false,
+    "heal_action": "NONE_REQUIRED",
+    "node_11434": {
+      "port": 11434,
+      "url": "http://127.0.0.1:11434",
+      "online": true,
+      "version": "0.6.4",
+      "latency_ms": 38.97
+    },
+    "node_11435": {
+      "port": 11435,
+      "url": "http://127.0.0.1:11435",
+      "online": true,
+      "version": "0.6.4",
+      "latency_ms": 2.75
+    }
+  },
+  "sqlite_integrity": {
+    "ok": true,
+    "databases_verified": 4,
+    "google_hub_modules_count": 40,
+    "vault_providers_count": 16,
+    "citadel_parity_pct": 100.0,
+    "citadel_sha256": "fec6cf1733d3071db60c98f9b3bebd120c1a30cc69f6cc65b28a595518852d22",
+    "duplex_active_engine": "ollama_ship_11435",
+    "databases": {
+      "jyn_google_hub.sqlite3": {
+        "path": "/home/antigravity/Rush47/SVL_Core/JYN_OS/data/jyn_google_hub.sqlite3",
+        "exists": true,
+        "integrity": "ok",
+        "size_bytes": 86016,
+        "tables_count": 6,
+        "ok": true
+      },
+      "omega_multi_provider_vault.sqlite3": {
+        "path": "/home/antigravity/Rush47/SVL_Core/JYN_OS/data/omega_multi_provider_vault.sqlite3",
+        "exists": true,
+        "integrity": "ok",
+        "size_bytes": 40960,
+        "tables_count": 3,
+        "ok": true
+      },
+      "solar_apex_citadel.sqlite3": {
+        "path": "/home/antigravity/Rush47/SVL_Core/JYN_OS/data/solar_apex_citadel.sqlite3",
+        "exists": true,
+        "integrity": "ok",
+        "size_bytes": 53248,
+        "tables_count": 6,
+        "ok": true
+      },
+      "jyn_realtime_duplex_chat.sqlite3": {
+        "path": "/home/antigravity/Rush47/SVL_Core/JYN_OS/data/jyn_realtime_duplex_chat.sqlite3",
+        "exists": true,
+        "integrity": "ok",
+        "size_bytes": 192512,
+        "tables_count": 3,
+        "ok": true
+      }
+    }
+  },
+  "env_verification": {
+    "ok": true,
+    "env_path": "/home/antigravity/Rush47/SVL_Core/JYN_OS/.env",
+    "env_file_exists": true,
+    "ai_providers_configured": 16,
+    "module_keys_configured": 40,
+    "total_env_entries": 89
+  },
+  "providers_diagnostics": {
+    "ok": true,
+    "providers_count": 16,
+    "passed_count": 16,
+    "credit_limit_per_provider_usd": 100.0,
+    "total_configured_limit_usd": 1600.0,
+    "overall_progress_bar": "[██████████] 100%",
+    "total_duration_ms": 6.17
+  },
+  "linux_autonomous_stream": {
+    "log_file": "/home/antigravity/Rush47/SVL_Core/data/jyn_autonomous_linux_stream.jsonl",
+    "latest_entry": {
+      "log_id": "jyn-linux-ai-1796001499810-1",
+      "timestamp_iso": "2026-11-30T01:18:19.810Z",
+      "epoch_ms": 1796001499810,
+      "agent": "Jyn Mitek (System_SI_1 · Ring-0 Autonomous Daemon)",
+      "kernel_release": "6.18.57-svl364-debian13-ubuntu2404-gcos-ring0",
+      "distro": "Debian 13 Trixie + Ubuntu 24.04 LTS (Noble Numbat) + Google Cloud COS Ring-0 Sovereign Hybrid Edition",
+      "op_id": "CUSTOM_AUTONOMOUS_TASK",
+      "subsystem": "Jyn Direct Autonomous Executor",
+      "systemd_unit": "jyn-autonomous-executor.service",
+      "action": "Rozkaz autonomiczny: Omega_OS Continuous Self-Healing Cycle #2: Ollama(:11434/:11435)=ONLINE, SQLite(4/4)=OK, Providers=16/16 [██████████] 100%",
+      "result": "Wykonano w przestrzeni Ring-0 (Debian 13 + Ubuntu 24.04 + Google COS) · Zsynchronizowano z czatem i VM",
+      "level": "AI_CORE",
+      "cpu_load_pct": 4.2,
+      "memory_used_gb": 18.4,
+      "active_vm_count": 3
+    },
+    "total_logs_buffered": 25
+  },
+  "artifacts": {
+    "mission_status_json": "/home/antigravity/Rush47/SVL_Core/JYN_OS/data/omega_continuous_mission_status.json",
+    "daemon_log_file": "/home/antigravity/Rush47/SVL_Core/JYN_OS/data/omega_continuous_daemon.log",
+    "pid_file": "/home/antigravity/Rush47/SVL_Core/JYN_OS/data/omega_continuous_daemon.pid"
+  }
+}
