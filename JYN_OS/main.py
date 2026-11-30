@@ -176,6 +176,17 @@ def build_parser() -> argparse.ArgumentParser:
     engines_p = subparsers.add_parser("engines", help="Katalog wszystkich silników czatu (Ollama :11435 + 40 kluczy z .env)")
     engines_p.add_argument("engines_args", nargs="*", default=[])
 
+    omega_p = subparsers.add_parser(
+        "omega",
+        help="Omega_OS v8.0 — Osobny Kokpit, Osobny Interaktywny Czat Real-Time oraz Rejestr 16 Dostawców AI",
+    )
+    omega_p.add_argument(
+        "omega_args",
+        nargs="*",
+        default=[],
+        help="status, cockpit, chat, providers, test-keys",
+    )
+
     reset_p = subparsers.add_parser("reset", help="Przywrócenie ustawień fabrycznych (Factory Reset)")
     reset_p.add_argument("--force", "-f", action="store_true", help="Wykonanie resetu bez pytania o potwierdzenie")
 
@@ -191,7 +202,7 @@ KNOWN_SUBCOMMANDS = {
     "chroma", "vision", "image", "kernel", "support",
     "svl364", "fleet", "outposts", "contract", "truth", "github",
     "solar", "citadel", "alliance", "sojusz", "sync",
-    "duplex", "proactive", "engines",
+    "duplex", "proactive", "engines", "omega",
     "reset", "factory-reset", "purge-buffer", "clean",
     "-h", "--help", "-t", "--target", "-k", "--key",
 }
@@ -386,6 +397,11 @@ def main() -> int:
 
     if args.command == "engines":
         shell.do_engines("")
+        return 0
+
+    if args.command == "omega":
+        om_args = " ".join(getattr(args, "omega_args", []) or []).strip()
+        shell.do_omega(om_args or "status")
         return 0
 
     if args.command in ("reset", "factory-reset"):

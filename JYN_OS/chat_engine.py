@@ -255,7 +255,71 @@ class JynChatEngine:
                 local_command=True,
             )
 
-        if cmd in ("/kernel", "/support", "/omega", "/sre", "/pso"):
+        if cmd in ("/omega", "/kokpit", "/cockpit", "/czat", "/chat-gui", "/dostawcy", "/klucze"):
+            from .omega_multi_provider_vault import OmegaMultiProviderVault
+
+            vault = OmegaMultiProviderVault(config=self.config)
+            sub = arg.lower().strip()
+            if cmd in ("/kokpit", "/cockpit") or sub in ("cockpit", "kokpit"):
+                gui = vault.get_gui_paths_status()
+                return ChatTurnResult(
+                    ok=True,
+                    reply=(
+                        f"🛰️ [OMEGA_OS v8.0 — OSOBNY KOKPIT SYSTEMOWY]\n"
+                        f"• Plik GUI Kokpitu : {gui['cockpit_path']} [{'ONLINE' if gui['cockpit_exists'] else 'BRAK'}]\n"
+                        f"• Osobny Czat GUI  : {gui['realtime_chat_path']}\n"
+                        f"• Zawartość        : Mapa Układu Słonecznego (10 sektorów), Flota 7 statków (SVL-364), "
+                        f"6 węzłów Sojuszu (Apex Citadel), Telemetria Kernela Ring-0, Terminal Pokładowy, "
+                        f"Kodek W. Głockiego (CUBE 364) oraz Zarządca Kluczy 16 Dostawców AI.\n\n"
+                        f"{vault.format_providers_table_pl()}"
+                    ),
+                    model="omega-os-v8.0-cockpit",
+                    endpoint="omega_multi_provider_vault",
+                    local_command=True,
+                )
+            if cmd in ("/czat", "/chat-gui") or sub in ("chat", "czat", "realtime"):
+                gui = vault.get_gui_paths_status()
+                return ChatTurnResult(
+                    ok=True,
+                    reply=(
+                        f"💬 [OMEGA_OS v8.0 — OSOBNY INTERAKTYWNY CZAT REAL-TIME]\n"
+                        f"• Plik GUI Czatu   : {gui['realtime_chat_path']} [{'ONLINE' if gui['realtime_chat_exists'] else 'BRAK'}]\n"
+                        f"• Osobny Kokpit GUI: {gui['cockpit_path']}\n"
+                        f"• Funkcje Real-Time: Żywy timer SSE, proaktywne wiadomości od Jyn Mitek i SI_Sphere, "
+                        f"animowane paski postępu ([██████████] 100% + czas w ms), klikalne przyciski, "
+                        f"przełącznik 16 dostawców AI, podgląd wideo/obrazów i KPI gauges."
+                    ),
+                    model="omega-os-v8.0-realtime-chat",
+                    endpoint="omega_multi_provider_vault",
+                    local_command=True,
+                )
+            if cmd in ("/dostawcy", "/klucze") or sub in ("providers", "dostawcy", "keys", "klucze"):
+                return ChatTurnResult(
+                    ok=True,
+                    reply=vault.format_providers_table_pl(),
+                    model="omega-os-v8.0-vault",
+                    endpoint="omega_multi_provider_vault",
+                    local_command=True,
+                )
+            if sub in ("test-keys", "test", "diagnostyka"):
+                diag = vault.test_all_providers()
+                return ChatTurnResult(
+                    ok=diag["ok"],
+                    reply=diag["report_pl"],
+                    model="omega-os-v8.0-diagnostics",
+                    endpoint="omega_multi_provider_vault",
+                    local_command=True,
+                )
+            diag = vault.test_all_providers()
+            return ChatTurnResult(
+                ok=diag["ok"],
+                reply=f"{vault.format_providers_table_pl()}\n\n{diag['report_pl']}",
+                model="omega-os-v8.0-core",
+                endpoint="omega_multi_provider_vault",
+                local_command=True,
+            )
+
+        if cmd in ("/kernel", "/support", "/sre", "/pso"):
             from .omega_kernel import OmegaSovereignKernel
 
             kernel = OmegaSovereignKernel(

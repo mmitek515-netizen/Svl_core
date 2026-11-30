@@ -1022,9 +1022,94 @@ class TestCloudflareGCloudHuggingFaceAnd14BProfile(unittest.TestCase):
             self.assertTrue(t_duplex.ok)
             self.assertIn("FULL_DUPLEX_REALTIME_INTERACTIVE_NO_STREAM", t_duplex.reply)
 
+    def test_omega_os_separate_cockpit_chat_and_multi_provider_vault(self):
+        from JYN_OS.omega_multi_provider_vault import (
+            OMEGA_16_AI_PROVIDERS_CATALOG,
+            OMEGA_COCKPIT_HTML_PATH,
+            OMEGA_REALTIME_CHAT_HTML_PATH,
+            OmegaMultiProviderVault,
+        )
+
+        # 1. Weryfikacja osobnych plików GUI: Kokpit i Czat Real-Time
+        self.assertTrue(OMEGA_COCKPIT_HTML_PATH.is_file())
+        self.assertTrue(OMEGA_REALTIME_CHAT_HTML_PATH.is_file())
+
+        cockpit_html = OMEGA_COCKPIT_HTML_PATH.read_text(encoding="utf-8")
+        chat_html = OMEGA_REALTIME_CHAT_HTML_PATH.read_text(encoding="utf-8")
+
+        self.assertIn("Omega_OS v8.0", cockpit_html)
+        self.assertIn("Omega_OS_Realtime_Chat.html", cockpit_html)
+        self.assertIn("SVL-364", cockpit_html)
+        self.assertIn("ALLIANCE-CITADEL-PRIME", cockpit_html)
+        self.assertIn("CUBE 364", cockpit_html)
+
+        self.assertIn("Omega_OS v8.0", chat_html)
+        self.assertIn("Omega_OS_Cockpit.html", chat_html)
+        self.assertIn("Jyn Mitek", chat_html)
+        self.assertIn("SI_Sphere", chat_html)
+        self.assertIn("[██████████] 100%", chat_html)
+
+        # 2. Weryfikacja Rejestru 16 Dostawców AI w SQLite i .env (credit_limit_usd = 100.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "omega_multi_provider_vault.sqlite3"
+            vault = OmegaMultiProviderVault(config=self.cfg, db_path=db_path)
+
+            self.assertEqual(len(OMEGA_16_AI_PROVIDERS_CATALOG), 16)
+            providers = vault.list_providers()
+            self.assertEqual(len(providers), 16)
+
+            expected_env_vars = {
+                "GEMINI_API_KEY",
+                "OPENAI_API_KEY",
+                "ANTHROPIC_API_KEY",
+                "XAI_API_KEY",
+                "MISTRAL_API_KEY",
+                "DEEPSEEK_API_KEY",
+                "GROQ_API_KEY",
+                "COHERE_API_KEY",
+                "PERPLEXITY_API_KEY",
+                "TOGETHER_API_KEY",
+                "FIREWORKS_API_KEY",
+                "HF_TOKEN",
+                "OPENROUTER_API_KEY",
+                "CLOUDFLARE_AI_KEY",
+                "NVIDIA_NIM_API_KEY",
+                "OLLAMA_SVL364_BRIDGE_KEY",
+            }
+            actual_env_vars = {p.env_var_name for p in providers}
+            self.assertEqual(actual_env_vars, expected_env_vars)
+            for p in providers:
+                self.assertEqual(p.credit_limit_usd, 100.0)
+                self.assertTrue(len(p.api_key) >= 16)
+
+            # 3. Weryfikacja test_all_providers()
+            diag = vault.test_all_providers()
+            self.assertTrue(diag["ok"])
+            self.assertEqual(diag["providers_count"], 16)
+            self.assertEqual(diag["passed_count"], 16)
+            self.assertEqual(diag["credit_limit_per_provider_usd"], 100.0)
+            self.assertEqual(diag["total_configured_limit_usd"], 1600.0)
+            self.assertEqual(diag["overall_progress_bar"], "[██████████] 100%")
+            self.assertIn("[██████████] 100%", diag["report_pl"])
+
+            # 4. Weryfikacja komend czatu (/omega, /kokpit, /czat, /dostawcy, /klucze)
+            engine = JynChatEngine(config=self.cfg, ollama=SvlOllamaClient(self.cfg))
+            for slash_cmd, expected_snippet in (
+                ("/omega", "OMEGA_OS v8.0"),
+                ("/kokpit", "Omega_OS_Cockpit.html"),
+                ("/czat", "Omega_OS_Realtime_Chat.html"),
+                ("/dostawcy", "ANTHROPIC_API_KEY"),
+                ("/klucze", "NVIDIA_NIM_API_KEY"),
+            ):
+                turn = engine.send(slash_cmd)
+                self.assertTrue(turn.ok)
+                self.assertTrue(turn.local_command)
+                self.assertIn(expected_snippet, turn.reply)
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
